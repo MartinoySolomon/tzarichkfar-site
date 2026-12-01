@@ -16,13 +16,13 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img
 /* Layout: sticky tab bar; each month is a vertical agenda, one row per day (date rail + activity cards). */
 :root{
   --bg:#fff9fb; --surface:#ffffff; --surface2:#fdeef3; --fg:#3b2a33; --muted:#7d6770;
-  --accent:#f7b6c8; --accent-fg:#4a1f31; --ink:#b23a63; --line:#f2d9e1; --link:#1f5ea6; --gold:#fff0bf; --gold-fg:#6b4b0c; --today:#256aa5; --tm:#eaf4fd; --ta:#fff0e3; --tmd:#8cc4ee; --tad:#f5b98a;
+  --accent:#f7b6c8; --accent-fg:#4a1f31; --ink:#b23a63; --line:#f2d9e1; --link:#b23a63; --gold:#fff0bf; --gold-fg:#6b4b0c; --today:#256aa5; --tm:#eaf4fd; --ta:#fff0e3; --tmd:#8cc4ee; --tad:#f5b98a;
   --f-display:'Playpen Sans Hebrew','Assistant',system-ui,sans-serif; --f-body:'Assistant',system-ui,sans-serif;
 }
 /* dark only when chosen with the toggle */
 :root[data-theme="dark"]{
   --bg:#1d1820; --surface:#272029; --surface2:#33283a; --fg:#f5e9ef; --muted:#b9a5b0;
-  --accent:#f0a5bb; --accent-fg:#3a1626; --ink:#f5a9c0; --line:#43344a; --link:#8fc3ff; --gold:#4a3a14; --gold-fg:#f4dfa8; --today:#7cc0f2; --tm:#22303d; --ta:#3a2d29; --tmd:#5a97c4; --tad:#c98a5f; color-scheme:dark}
+  --accent:#f0a5bb; --accent-fg:#3a1626; --ink:#f5a9c0; --line:#43344a; --link:#f7a8c0; --gold:#4a3a14; --gold-fg:#f4dfa8; --today:#7cc0f2; --tm:#22303d; --ta:#3a2d29; --tmd:#5a97c4; --tad:#c98a5f; color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:auto}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;direction:rtl;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(96px + env(safe-area-inset-bottom,0px))}
@@ -55,6 +55,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .act{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
 .act .name{display:block;font-weight:700;color:var(--ink);font-size:.98rem;margin-bottom:2px}
 .act a{color:var(--link);font-weight:600}
+.view a:not(.cta):not(.morei):not(.fbbtn){color:var(--link);font-weight:600;text-underline-offset:3px}.view a:visited,.act a:visited,.card a:visited,a.tel:visited{color:var(--link)}
 .act span[dir=ltr]{unicode-bidi:isolate}
 .act[data-time=m]{background:var(--tm);border-color:var(--tmd)}
 .act[data-time=a]{background:var(--ta);border-color:var(--tad)}
