@@ -320,6 +320,8 @@ for sh in shows:
         ev["offers"]["price"] = "0"
     elif pm:
         ev["offers"]["price"] = pm.group(1)
+    else:
+        del ev["offers"]  # price unknown: Google flags an Offer without price
     eitems.append(ev)
 if cur:
     body += '</div></section>'
