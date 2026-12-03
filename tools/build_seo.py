@@ -151,7 +151,7 @@ def raw_card(c):
     c = re.sub(r'<div class="c-name">(.*?)</div>', r'<h3>\1</h3>', c, count=1)
     return c.replace('class="hrs"', '')
 
-cafes_raw = cards_from('v-cafes', 'v-news')
+cafes_raw = cards_from('v-cafes', 'v-kfar')
 cafes = []
 for c in cafes_raw:
     p = parse(c)
@@ -383,7 +383,7 @@ for m in re.finditer(r'<section class="day[^"]*" id="d[\d-]+" data-date="(\d{4}-
         links = [html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', inner)]
         _lines.append(' | '.join([m.group(1), text(tm.group(1)) if tm else '', text(nm.group(1)) if nm else '',
                                   html.unescape(pl.group(1)) if pl else '', ' '.join(links)]))
-for view, nxt in [('v-play', 'v-cafes'), ('v-cafes', 'v-news')]:
+for view, nxt in [('v-play', 'v-cafes'), ('v-cafes', 'v-kfar')]:
     for c in cards_from(view, nxt):
         nm = re.search(r'c-name">(.*?)</div>', c)
         if nm:
