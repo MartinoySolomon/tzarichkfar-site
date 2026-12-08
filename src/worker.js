@@ -88,6 +88,21 @@ async function api(request, env) {
   const url = new URL(request.url);
   await init(env);
   if (request.method === 'GET' && url.pathname === '/api/s') return json(await summary(env));
+  // Newsletter signup -> Brevo list #3. The key lives only in the Worker secret BREVO_KEY.
+  if (url.pathname === '/api/sub') {
+    if (request.method !== 'POST') return json({ error: 'method' }, 405);
+    let body = {};
+    try { body = await request.json(); } catch (e) { return json({ error: 'bad' }, 400); }
+    const email = String(body.email || '').trim().toLowerCase();
+    if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'email' }, 400);
+    if (!env.BREVO_KEY) return json({ ok: true, brevo: false });
+    const r = await fetch('https://api.brevo.com/v3/contacts', {
+      method: 'POST',
+      headers: { 'api-key': env.BREVO_KEY, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ email, listIds: [3], updateEnabled: true }),
+    });
+    return json({ ok: r.ok, brevo: true, status: r.status }, r.ok ? 200 : 502);
+  }
   if (request.method === 'GET' && url.pathname === '/api/qr') {
     const rows = await env.DB.prepare('SELECT day, tag, n FROM hits ORDER BY day').all();
     let total = 0;

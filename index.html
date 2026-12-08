@@ -1857,7 +1857,7 @@ var v=mail.value.trim(),valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 mail.classList.toggle('bad',!valid);ok.parentNode.classList.toggle('bad',!ok.checked);
 if(!valid){out.style.color='';out.textContent='כדאי לכתוב כתובת מייל תקינה.';return;}
 if(!ok.checked){out.style.color='';out.textContent='כדי להירשם צריך לסמן את ההסכמה לקבלת העדכון.';return;}
-var body=new URLSearchParams();body.append('entry.290243264',v);body.append('entry.1560199033',CONSENT);
+var body=new URLSearchParams();body.append('entry.290243264',v);body.append('entry.1560199033',CONSENT);try{fetch('/api/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v})}).catch(function(){});}catch(x){}
 btn.disabled=true;btn.textContent='שולחת…';out.textContent='';
 function post(){return fetch(URL_,{method:'POST',mode:'no-cors',body:body});}
 post().catch(function(){return new Promise(function(r){setTimeout(r,1200);}).then(post);}).then(function(){
@@ -1880,7 +1880,7 @@ var CONSENT=(document.querySelector('#nok+span')||{}).textContent||'אני מא�
 f.addEventListener('submit',function(e){e.preventDefault();var v=m.value.trim(),valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 m.classList.toggle('bad',!valid);ok.parentNode.classList.toggle('bad',!ok.checked);
 if(!valid){out.textContent='כדאי לבדוק את כתובת המייל';return;}if(!ok.checked){out.textContent='צריך לסמן את האישור כדי להירשם';return;}
-var body=new URLSearchParams();body.append('entry.290243264',v);body.append('entry.1560199033',CONSENT);
+var body=new URLSearchParams();body.append('entry.290243264',v);body.append('entry.1560199033',CONSENT);try{fetch('/api/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v})}).catch(function(){});}catch(x){}
 btn.disabled=true;btn.textContent='שולחת…';out.textContent='';
 function post(){return fetch(URL_,{method:'POST',mode:'no-cors',body:body});}
 post().catch(function(){return new Promise(function(r){setTimeout(r,1200);}).then(post);}).then(function(){
