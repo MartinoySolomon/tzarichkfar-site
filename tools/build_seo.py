@@ -82,7 +82,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 {faq_html}
 <p style="margin-top:24px">המידע נאסף ממקורות ציבוריים וממארגני הפעילויות, ועשוי להשתנות. לפני שמגיעים כדאי לוודא שעות ומחירים מול המקום. משהו לא מדויק? <a href="/#join">כתבי לנו</a>.</p>
 <a class="cta" href="/">ללוח הפעילויות היומי</a>
-<p style="margin-top:20px"><b>עוד באתר:</b> <a href="/gimboree-nahariya">ג׳ימבורי</a> · <a href="/cafes-nahariya">בתי קפה עם מדשאה</a> · <a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a> · <a href="/hanukkah-nahariya">חנוכה 2026</a></p>
+<p style="margin-top:20px"><b>עוד באתר:</b> <a href="/gimboree-nahariya">ג׳ימבורי</a> · <a href="/cafes-nahariya">בתי קפה עם מדשאה</a> · <a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a> · <a href="/kids-shows-nahariya">הצגות ילדים</a> · <a href="/rainy-day-nahariya">יום גשום</a></p>
 <footer><a href="/">לעמוד הראשי</a> · <a href="/about">אודות</a> · <a href="/#legal">כללי הקהילה, מדיניות פרטיות ותנאי שימוש</a></footer>
 </main>
 {bnav}
@@ -348,6 +348,132 @@ open(f'{ROOT}/hanukkah-nahariya.html', 'w', encoding='utf-8').write(page(
     'הצגות ומופעי חנוכה 2026 לפעוטות וילדים בנהריה, עם תאריכים, שעות, גילאים ומחירים, ורעיונות לפעילויות עם תינוקות בימי החג.',
     'חנוכה 2026 בנהריה: הצגות ופעילויות לפעוטות ותינוקות', hintro, body, hfaq, eitems))
 print('hanukkah-nahariya.html', len(shows), 'shows')
+
+# ---------- generic upcoming-events helper ----------
+CITIES2 = ['נהריה', 'עכו', 'שלומי', 'מעלות-תרשיחא', 'כפר ורדים', 'מעלה יוסף', 'קרית ים', 'קרית ביאליק', 'קרית מוצקין', 'קרית אתא', 'מוצקין']
+KRAYOT = ['קרית ים', 'קרית ביאליק', 'קרית מוצקין', 'קרית אתא']
+def upcoming(pred, start, end):
+    out = []
+    for m in re.finditer(r'<section class="day[^"]*" id="d[\d-]+" data-date="(\d{4}-\d{2}-\d{2})".*?</section>', idx, re.S):
+        d = m.group(1)
+        if not (start <= d <= end):
+            continue
+        for cls, attrs, inner in re.findall(r'<article class="act([^"]*)"([^>]*)>(.*?)</article>', m.group(0), re.S):
+            if 'cxl' in cls:
+                continue
+            name = text(re.search(r'<span class="name">(.*?)</span>', inner).group(1))
+            dp = re.search(r'data-place="([^"]*)"', attrs)
+            dp = html.unescape(dp.group(1)) if dp else ''
+            if not pred(name, dp):
+                continue
+            def grab(pat):
+                m2 = re.search(pat, inner, re.S)
+                return text(m2.group(1)) if m2 else ''
+            first = re.search(r'שעה: <span dir="ltr">[^<]*</span>(?:[^·<]*)· (.*?)<br', inner, re.S)
+            age = text(first.group(1)).replace('גילאים: ', '').replace('גילאי ', '') if first else ''
+            place = grab(r'מיקום: (.*?)(?: · מחיר|<br)')
+            price = grab(r'מחיר: (.*?)(?:<br|$)').split(' · ')[0]
+            link = re.search(r'<a href="(https?://[^"]+)"', inner)
+            city = next((c for c in CITIES2 if c in dp or c in place), dp.split(',')[-1].strip())
+            if city == 'מוצקין':
+                city = 'קרית מוצקין'
+            out.append(dict(city=city, date=d, name=name, time=grab(r'<span dir="ltr">(.*?)</span>'), age=age, place=place or dp,
+                            price=price, link=html.unescape(link.group(1)) if link else ''))
+    out.sort(key=lambda x: (x['date'], _tm(x['time'])))
+    return out
+
+def event_cards(evs, fallback_url):
+    body, items, cur = '', [], None
+    for sh in evs:
+        if sh['date'] != cur:
+            if cur:
+                body += '</div></section>'
+            cur = sh['date']
+            body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="cards">'
+        rows = ''.join(f'<div class="c-row"><b>{k}:</b> ' + (f'<span dir="ltr">{html.escape(v)}</span>' if k == 'שעה' else html.escape(v)) + '</div>'
+                       for k, v in [('שעה', sh['time']), ('גילאים', sh['age']), ('מקום', sh['place']), ('מחיר', sh['price'])] if v)
+        lk = f'<div class="c-row"><a href="{html.escape(sh["link"])}" rel="noopener">לפרטים והרשמה</a></div>' if sh['link'] else ''
+        body += f'<article class="card" data-city="{html.escape(sh["city"])}"><h3>{html.escape(sh["name"])}</h3><div class="c-kind">{html.escape(sh["city"])}</div>{rows}{lk}</article>'
+        st = re.match(r'(\d{1,2}):(\d{2})', sh['time'])
+        ev = {"@type": "Event", "name": sh['name'], "startDate": sh['date'] + (f"T{int(st.group(1)):02d}:{st.group(2)}:00+02:00" if st else ''),
+              "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+              "location": {"@type": "Place", "name": sh['place'], "address": {"@type": "PostalAddress", "addressLocality": sh['city'], "addressCountry": "IL"}},
+              "description": f"{sh['name']} – {sh['age']}. {sh['price']}".strip()}
+        isfree = bool(re.search(r'ללא עלות|חינם|כניסה חופשית', sh['price']))
+        pm = re.search(r'(\d+)\s*₪', sh['price'])
+        ev["isAccessibleForFree"] = isfree
+        if isfree or pm:
+            ev["offers"] = {"@type": "Offer", "priceCurrency": "ILS", "url": sh['link'] or fallback_url, "availability": "https://schema.org/InStock",
+                            "price": "0" if isfree else pm.group(1)}
+        items.append(ev)
+    if cur:
+        body += '</div></section>'
+    return body, items
+
+def city_filter(evs):
+    cs = sorted({e['city'] for e in evs}, key=lambda c: (c != 'נהריה', c in KRAYOT, -sum(1 for x in evs if x['city'] == c), c))
+    return ('<div class="hf" role="group" aria-label="סינון לפי עיר"><button type="button" class="on" data-c="">כל הערים</button>'
+            + ''.join(f'<button type="button" data-c="{html.escape(c)}">{html.escape(c)}</button>' for c in cs) + '</div>')
+
+FILTER_JS = body[body.index('<style>.hf'):body.index('</script>') + 9]
+TODAY = datetime.date.today().isoformat()
+HORIZON = (datetime.date.today() + datetime.timedelta(days=120)).isoformat()
+
+# ---------- kids shows page ----------
+SCHOOL_AGE = ['היי סקול דרמה', 'D.N.A', 'סולטיז']
+def is_show(name, place):
+    if any(x in name for x in SCHOOL_AGE):
+        return False
+    return bool(re.search(r'הצג|מופע|תיאטרון|מחזמר', name) or re.search(r'היכל התרבות|היכל התיאטרון', place))
+shows2 = upcoming(is_show, TODAY, HORIZON)
+sbody, sitems = event_cards(shows2, f'{SITE}/kids-shows-nahariya')
+sbody = '<h2>הצגות ילדים לפי תאריכים</h2>' + city_filter(shows2) + sbody + FILTER_JS
+sbody += ('<h2>עוד רעיונות</h2><p>לפעוטות שעוד קטנים להצגה: <a href="/gimboree-nahariya">ג׳ימבורי בנהריה</a>, '
+          '<a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a>, ולימים גשומים: <a href="/rainy-day-nahariya">מה עושים עם ילדים ביום גשום</a>.</p>')
+nah_s = [x for x in shows2 if x['city'] == 'נהריה']
+sfaq = [
+    ("איפה יש הצגות ילדים בנהריה?", "רוב הצגות הילדים בנהריה מתקיימות בהיכל התרבות נהריה. באזור יש הצגות גם בהיכלי התרבות בעכו ובמעלות-תרשיחא, במארג בכפר ורדים ובהיכל התיאטרון בקרית מוצקין."),
+    ("אילו הצגות ילדים יש בקרוב בנהריה?", ' '.join(f"{x['name']} ({hdate(x['date'])}, {x['time']})." for x in nah_s[:6]) or "כרגע אין הצגות ילדים מתוכננות בנהריה. כדאי לבדוק שוב בקרוב."),
+    ("מאיזה גיל אפשר ללכת להצגת ילדים?", "רוב הצגות הילדים מתאימות מגיל 2–3. הגיל המומלץ לכל הצגה מופיע בפרטים שלה, ובהרבה הצגות כל צופה צריך כרטיס, גם פעוטות."),
+    ("כמה עולה הצגת ילדים?", "המחיר משתנה בין ההצגות. המחיר של כל הצגה מופיע בפרטים שלה, כשהוא ידוע."),
+]
+sintro = ('<p>כל הצגות הילדים הקרובות לגילאי 2–6 בנהריה, בגליל המערבי ובקריות, במקום אחד ולפי תאריכים: שעה, גיל, מקום ומחיר, וקישור לכרטיסים. אפשר לסנן לפי עיר.</p>'
+          '<p>הרשימה מתעדכנת יחד עם לוח הפעילויות באתר.</p>')
+open(f'{ROOT}/kids-shows-nahariya.html', 'w', encoding='utf-8').write(page(
+    'kids-shows-nahariya',
+    'הצגות ילדים בנהריה והגליל המערבי – לוח הצגות קרובות | צריך כפר שלם',
+    'הצגות ילדים קרובות לגילאי 2–6 בנהריה, עכו, מעלות-תרשיחא, כפר ורדים והקריות: תאריכים, שעות, גילאים ומחירים.',
+    'הצגות ילדים בנהריה והגליל המערבי', sintro, sbody, sfaq, sitems))
+print('kids-shows-nahariya.html', len(shows2), 'shows')
+
+# ---------- rainy day page ----------
+rbody = '<h2>ג׳ימבורי ומשחקיות מקורות</h2><p>כל המקומות האלה מקורים, ורובם מתאימים גם לתינוקות. שעות ומחירים מעודכנים באתר:</p>'
+by_city2 = {}
+for g in gyms:
+    by_city2.setdefault(g['city'], []).append(g)
+for c in [c for c in order if c in by_city2]:
+    rbody += f'<h3 class="hd">{html.escape(c)}</h3><div class="cards">' + ''.join(card_html(g) for g in by_city2[c]) + '</div>'
+soon = upcoming(is_show, TODAY, (datetime.date.today() + datetime.timedelta(days=21)).isoformat())
+if soon:
+    sb, _ = event_cards(soon, f'{SITE}/rainy-day-nahariya')
+    rbody += '<h2>הצגות ילדים בשבועות הקרובים</h2><p>הצגה באולם היא בילוי מצוין ליום גשום. כל ההצגות נמצאות ב<a href="/kids-shows-nahariya">עמוד הצגות הילדים</a>.</p>' + sb
+rbody += ('<h2>מפגשים לאמהות ותינוקות</h2><p>רוב המפגשים לאמהות ותינוקות מתקיימים במתנ״סים, במרכזים לגיל הרך ובסטודיו. '
+          'כל המפגשים לפי ימים נמצאים ב<a href="/baby-activities-nahariya">עמוד הפעילויות לתינוקות</a>, וכל מה שקורה היום ב<a href="/">לוח הפעילויות</a>.</p>')
+gfree = [g['name'] for g in gyms if g['city'] == 'נהריה' and g['entry'] == 'חינם']
+rfaq = [
+    ("מה עושים עם תינוק ביום גשום בנהריה?", "אפשר ללכת לג׳ימבורי מקורה, להצטרף למפגש לאמהות ותינוקות במתנ״ס או במרכז לגיל הרך, או לשבת בבית קפה. כל האפשרויות מרוכזות בעמוד הזה ובלוח הפעילויות באתר."),
+    ("יש ג׳ימבורי בחינם בנהריה?", ("כן. " + ', '.join(gfree) + ".") if gfree else "את המחירים של כל ג׳ימבורי אפשר לראות בעמוד הג׳ימבורי באתר."),
+    ("איפה יש משחקייה מקורה באזור נהריה?", "יש ג׳ימבורי במתנ״סים בנהריה, ומשחקיות גדולות יותר באזור, כמו רינו במעיליא ומיי בייבי בירכא. הפרטים בעמוד."),
+    ("יש הצגות ילדים בחורף?", "כן. בחורף יש הצגות ילדים בהיכלי התרבות בנהריה, בעכו ובמעלות-תרשיחא. כל ההצגות לפי תאריכים נמצאות בעמוד הצגות הילדים באתר."),
+]
+rintro = ('<p>יורד גשם ואי אפשר לצאת לגן השעשועים? ריכזנו מקומות מקורים לפעוטות ולילדים עד גיל 6 בנהריה ובגליל המערבי: '
+          'ג׳ימבורי ומשחקיות, הצגות ילדים קרובות, ומפגשים לאמהות ותינוקות.</p>')
+open(f'{ROOT}/rainy-day-nahariya.html', 'w', encoding='utf-8').write(page(
+    'rainy-day-nahariya',
+    'מה עושים עם ילדים ביום גשום בנהריה והגליל המערבי | צריך כפר שלם',
+    'רעיונות ליום גשום עם תינוקות ופעוטות בנהריה והגליל המערבי: ג׳ימבורי ומשחקיות מקורות, הצגות ילדים ומפגשים לאמהות ותינוקות.',
+    'מה עושים עם ילדים ביום גשום בנהריה', rintro, rbody, rfaq, [{"@type": "Thing", "name": g['name']} for g in gyms]))
+print('rainy-day-nahariya.html', len(gyms), 'places')
 
 # keep the "last updated" line on the main page current
 _idx = f'{ROOT}/index.html'
