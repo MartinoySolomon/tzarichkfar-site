@@ -83,8 +83,8 @@ function days(spec){var out=[];spec=spec.replace(/שבת/g,'ש׳').replace(/ער
   spec.split(/[,،]|\sו(?=[א-ת]׳)/).forEach(function(part){var m=/([א-ת])׳\s*[–-]\s*([א-ת])׳/.exec(part);
     if(m){for(var d=DL[m[1]];d<=DL[m[2]];d++)out.push(d);return;}
     (part.match(/([א-ת])׳/g)||[]).forEach(function(x){var d=DL[x[0]];if(d!=null)out.push(d);});});return out;}
-function ivs(t){if(/סגור/.test(t))return [];var r=[],re=/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/g,m;while((m=re.exec(t)))r.push([+m[1]*60+ +m[2],+m[3]*60+ +m[4]]);return r;}
-function hhmm(x){return Math.floor(x/60)+':'+('0'+x%60).slice(-2);}
+function ivs(t){if(/סגור/.test(t))return [];var r=[],re=/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/g,m;while((m=re.exec(t))){var x=+m[1]*60+ +m[2],y=+m[3]*60+ +m[4];if(y<=x)y+=1440;r.push([x,y]);}return r;}
+function hhmm(x){x%=1440;return Math.floor(x/60)+':'+('0'+x%60).slice(-2);}
 var DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 function status(rows,note){var now=new Date(),wd=now.getDay(),mn=now.getHours()*60+now.getMinutes();
   var by={},any=false;rows.forEach(function(r){var ds=days(r[0]),iv=ivs(r[1]);if(ds.length)any=true;ds.forEach(function(d){by[d]=(by[d]||[]).concat(iv);});});
