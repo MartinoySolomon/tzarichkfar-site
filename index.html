@@ -70,6 +70,18 @@
 .act.cv .fbtools .fbbtn{flex-direction:column;gap:2px;min-height:48px;font-size:.78rem}
 .act.cv .fbtools .fbbtn svg{width:20px;height:20px}
 .act.cv .fbtools .fbbtn+.fbbtn{border-inline-start:0}
+/* day heading row above the cards (replaces the date rail) */
+.view section.day{grid-template-columns:minmax(0,1fr);gap:8px;padding-block:8px 14px}
+.view section.day>header{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;text-align:right;background:var(--bg);padding:6px 0;z-index:2}
+.view section.day>header .dw,.view section.day>header .dn,.view section.day>header .dmn{display:inline;font-family:var(--f-display);font-size:1.05rem;font-weight:600;line-height:1.3;color:var(--title)}
+.view section.day>header .dw{order:-1}
+.view section.day.wk .dn{color:var(--title)}
+.view section.day.today>header{background:var(--bg);border-radius:0;padding:6px 0}
+.view section.day.today>header .dn,.view section.day.today>header .dw,:root[data-theme="dark"] .view section.day.today>header .dn,:root[data-theme="dark"] .view section.day.today>header .dw{color:var(--title)}
+.view.cal section.day>header{display:none}
+.view section.day.today>header::after{content:"היום";order:9;font-family:var(--f-body);font-size:.75rem;font-weight:700;color:#fff;background:var(--today);border-radius:999px;padding:2px 9px}
+:root[data-theme="dark"] .view section.day.today>header::after{color:#0f2230}
+
 </style>
 <style>@font-face{font-family:'Assistant';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/assistant-var.woff) format('woff')}
 @font-face{font-family:'Playpen Sans Hebrew';font-style:normal;font-weight:500 800;font-display:swap;src:url(/fonts/playpen-hebrew-var.woff) format('woff')}
@@ -1943,7 +1955,7 @@ function build(a){
   if(theme)fl+='<span class="cf th">היום: '+esc(theme)+'</span>';
   var tcol=tp[0]?'<b dir="ltr">'+esc(tp[0])+'</b>'+(tp[1]?'<small>עד '+esc(tp[1])+'</small>':''):'<b class="nt">'+(/בתיאום/.test(t)?'בתיאום':'כל היום')+'</b>';
   var head=document.createElement('div');head.className='chead cxui';
-  head.innerHTML='<div class="ctm">'+tcol+'</div><div class="cbd"><h4 class="cnm"><button type="button" class="ctg" aria-expanded="false" aria-controls="'+id+'"></button></h4>'
+  head.innerHTML='<div class="ctm">'+tcol+'</div><div class="cbd"><h3 class="cnm"><button type="button" class="ctg" aria-expanded="false" aria-controls="'+id+'"></button></h3>'
     +'<p class="cmeta">'+(place?'<span class="ip">'+esc(place)+'</span>':'')+(age?'<span class="ia">'+esc(age)+'</span>':'')+'<span class="ic'+(free?' fr':'')+'">'+esc(free?'חינם':priceSum(price))+'</span></p>'
     +'<p class="cflags">'+fl+'</p><p class="csoc" hidden></p></div>';
   head.querySelector('.ctg').appendChild(nm);
@@ -1974,7 +1986,9 @@ function soc(){document.querySelectorAll('article.act.cv').forEach(function(a){v
 window.__cardSoc=soc;
 function toggle(a,open){if(open)details(a);var b=a.querySelector('.ctg'),m=a.querySelector('.cmore');if(!b||!m)return;m.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');a.classList.toggle('open',open);}
 document.addEventListener('click',function(e){var hd=e.target.closest('article.act.cv .chead');if(!hd)return;var a=hd.closest('article');toggle(a,a.querySelector('.ctg').getAttribute('aria-expanded')!=='true');});
-function run(){var anc=null,top=0;[].some.call(document.querySelectorAll('section.day'),function(s){if(s.offsetParent===null)return false;var r=s.getBoundingClientRect();if(r.bottom>80){anc=s;top=r.top;return true;}return false;});
+var HM=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+function months(){document.querySelectorAll('section.day').forEach(function(s){var hd=s.querySelector(':scope>header');if(!hd||hd.querySelector('.dmn'))return;var m=+(s.getAttribute('data-date')||'').slice(5,7);if(!m)return;var e=document.createElement('span');e.className='dmn';e.textContent='ב'+HM[m-1];var dn=hd.querySelector('.dn');if(dn)dn.after(e);});}
+function run(){months();var anc=null,top=0;[].some.call(document.querySelectorAll('section.day'),function(s){if(s.offsetParent===null)return false;var r=s.getBoundingClientRect();if(r.bottom>80){anc=s;top=r.top;return true;}return false;});
   document.querySelectorAll('section.day article.act').forEach(build);soc();
   if(anc){var d=anc.getBoundingClientRect().top-top;if(Math.abs(d)>1)window.scrollBy(0,d);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
