@@ -2,7 +2,7 @@
 """Builds the SEO topic pages from index.html.
 Run from the repo root:  python3 tools/build_seo.py
 Re-run after editing the gimboree tab, so the page stays in sync."""
-import re, json, html
+import re, urllib.parse, json, html
 
 ROOT = '.'
 SITE = 'https://tzarichkfar.com'
@@ -56,6 +56,144 @@ CARD_CSS = ('.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(2
             '.tel{white-space:nowrap;text-decoration:none}.where{font-size:.75rem;color:var(--muted)}'
             'main a,.card a{color:var(--ink)}.card a{text-decoration:none}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.toc a{background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:4px 12px;text-decoration:none;font-size:.9rem;font-weight:600}')
 style = style.replace('</style>', CARD_CSS + '</style>')
+
+
+# ---------- new card design (same look as the main site) ----------
+ICONS = ':root{' + ';'.join(re.findall(r'--i-(?:pin|kid|coin|rep|down|kind):url\("[^"]*"\)', idx)) + '}'
+PC_CSS = (ICONS +
+ ':root{--surface:#fff;--surface2:#fdeef3;--title:#3d2430;--icon:#8a838f;--rec:#2f6b5f;--rec-bg:#e9f4f0;--tm:#eaf4fd;--tmd:#8cc4ee;--tm-fg:#1f4f7a;--ta:#fff0e3;--tad:#f5b98a;--ta-fg:#8a4a1c;--div:#f1ebee;--prim-fg:#fff;--pst-c:#6b6570;--pst-bg:#f3eef1;--pst-b:#d9cfd5}'
+ ':root[data-theme="dark"]{--surface:#272029;--surface2:#33283a;--title:#f5e9ef;--icon:#a99aa3;--rec:#8fd3bf;--rec-bg:#1f3530;--tm:#22303d;--tmd:#5a97c4;--tm-fg:#9cc9ef;--ta:#3a2d29;--tad:#c98a5f;--ta-fg:#f0b98a;--div:#3a2f3f;--prim-fg:#3a1626;--pst-c:#b9a5b0;--pst-bg:#2c2530;--pst-b:#4a3f4f}'
+ '.pcs{display:flex;flex-direction:column;gap:8px;margin-block:12px 16px}'
+ '.pc{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem;line-height:1.5}'
+ '.pc[hidden]{display:none}'
+ '.pc>summary{display:grid;grid-template-columns:76px 1fr;cursor:pointer;list-style:none}.pc>summary::-webkit-details-marker{display:none}'
+ '.pc>summary:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;border-radius:12px}'
+ '.pc.ev>summary{grid-template-columns:56px 1fr}'
+ '.pc .ctm{display:flex;flex-direction:column;align-items:center;padding:11px 3px;text-align:center;line-height:1.2;background:var(--tm);border-inline-end:3px solid var(--tmd);color:var(--tm-fg);font-variant-numeric:tabular-nums}'
+ '.pc.pm .ctm{background:var(--ta);border-color:var(--tad);color:var(--ta-fg)}'
+ '.pc .ctm b{font-size:.92rem;font-weight:800}.pc.ev .ctm b{font-size:1.04rem}'
+ '.pc .ctm small{font-size:.78rem;font-weight:700;margin-top:3px;unicode-bidi:plaintext}.pc.ev .ctm small{font-weight:600;color:var(--muted)}'
+ '.pc.st-open .ctm{background:var(--rec-bg);border-color:#9fd3c7;color:var(--rec)}'
+ '.pc.st-closed .ctm,.pc.st-unk .ctm{background:var(--pst-bg);border-color:var(--pst-b);color:var(--pst-c)}.pc.st-unk .ctm b{font-size:.8rem}'
+ '.pc .cbd{position:relative;padding:9px 10px 10px;min-width:0}'
+ '.pc .cbd::before{content:"";position:absolute;top:6px;left:8px;width:28px;height:28px;border-radius:999px;background:var(--surface2)}'
+ '.pc .cbd::after{content:"";position:absolute;top:6px;left:8px;width:28px;height:28px;background:var(--ink);-webkit-mask:var(--i-down) center/17px 17px no-repeat;mask:var(--i-down) center/17px 17px no-repeat;transition:transform .15s}'
+ '.pc[open] .cbd::after{transform:rotate(180deg)}'
+ '.pc h3{margin:0;padding-inline-end:32px;font-family:var(--f-body);font-size:1rem;font-weight:700;line-height:1.3;color:var(--title)}'
+ '.pc .cmeta{display:flex;flex-wrap:wrap;gap:0 10px;margin:3px 0 0;font-size:.86rem;line-height:1.45}'
+ '.pc .cmeta span{display:inline-flex;align-items:center;gap:4px}'
+ '.pc .cmeta span::before{content:"";width:15px;height:15px;flex:none;background:var(--icon);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}'
+ '.pc .ip{--ic:var(--i-pin)}.pc .ia{--ic:var(--i-kid)}.pc .ic{--ic:var(--i-coin)}.pc .ik{--ic:var(--i-kind)}'
+ '.pc .cmeta .fr{color:var(--rec);font-weight:700}'
+ '.pc .cflags{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 0}'
+ '.pc .cf{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--rec-bg);color:var(--rec)}'
+ '.pc .cf::before{content:"";width:14px;height:14px;flex:none;background:currentColor;-webkit-mask:var(--i-rep) center/contain no-repeat;mask:var(--i-rep) center/contain no-repeat}'
+ '.pc .cmore{margin:0 12px;padding:10px 0 4px;border-top:1px dashed var(--line)}'
+ '.pc .cmore>p{margin:0 0 6px}.pc .lbl{color:var(--muted);font-weight:600}'
+ '.pc .cmore>p a{color:var(--ink);font-weight:600}'
+ '.pc table{border-collapse:collapse;width:100%;margin:2px 0 8px}.pc td{padding:4px 2px;border-bottom:1px dotted var(--line);font-size:.9rem}'
+ '.pc tr.now td{font-weight:700;color:var(--title);background:var(--surface2)}'
+ '.pc .creg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px;padding-bottom:12px;border-bottom:1px solid var(--div)}'
+ '.pc a.cprim{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--prim-fg);font-weight:700;text-decoration:none}'
+ '.pc a.ctel{color:var(--title);font-weight:700;text-decoration:none}'
+ '.pc .ctools{display:flex;gap:4px;margin-top:10px;padding:4px 0;border-top:1px solid var(--div)}'
+ '.pc .ctools a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--fg);font-weight:600;font-size:.86rem;text-decoration:none;border-radius:10px}'
+)
+style = style.replace('</style>', PC_CSS + '</style>')
+
+PC_JS = r"""<script>(function(){var DL={'א':0,'ב':1,'ג':2,'ד':3,'ה':4,'ו':5,'ש':6},DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function days(s){var o=[];s=s.replace(/שבת/g,'ש׳').replace(/ו?ערבי חג/g,'');s.split(/[,،]|\sו(?=[א-ת]׳)/).forEach(function(p){var m=/([א-ת])׳\s*[–-]\s*([א-ת])׳/.exec(p);if(m){for(var d=DL[m[1]];d<=DL[m[2]];d++)o.push(d);return;}(p.match(/([א-ת])׳/g)||[]).forEach(function(x){var d=DL[x[0]];if(d!=null)o.push(d);});});return o;}
+function ivs(t){if(/סגור/.test(t))return [];var r=[],re=/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/g,m;while((m=re.exec(t))){var x=+m[1]*60+ +m[2],y=+m[3]*60+ +m[4];if(y<=x)y+=1440;r.push([x,y]);}return r;}
+function hm(x){x%=1440;return Math.floor(x/60)+':'+('0'+x%60).slice(-2);}
+function st(rows){var n=new Date(),wd=n.getDay(),mn=n.getHours()*60+n.getMinutes(),by={},any=false,srt=function(a,b){return a[0]-b[0];};
+rows.forEach(function(r){var ds=days(r[0]),iv=ivs(r[1]);if(ds.length)any=true;ds.forEach(function(d){by[d]=(by[d]||[]).concat(iv);});});
+if(!any)return ['unk','השעות בפרטים',''];var y=by[(wd+6)%7]||[];for(var k=0;k<y.length;k++)if(y[k][1]>1440&&mn<y[k][1]-1440)return ['open','פתוח','עד '+hm(y[k][1])];
+var t=(by[wd]||[]).slice().sort(srt);for(var i=0;i<t.length;i++){if(mn>=t[i][0]&&mn<t[i][1])return ['open','פתוח','עד '+hm(t[i][1])];if(mn<t[i][0])return ['later','נפתח','ב-'+hm(t[i][0])];}
+for(var d=1;d<=7;d++){var x=(by[(wd+d)%7]||[]).slice().sort(srt);if(x.length)return ['closed','סגור עכשיו',(d===1?'מחר ':'ב'+DN[(wd+d)%7]+' ')+hm(x[0][0])];}return ['closed','סגור',''];}
+function run(){var wd=new Date().getDay();document.querySelectorAll('.pc.pl').forEach(function(a){var rows=[].map.call(a.querySelectorAll('table tr'),function(tr){var td=tr.querySelectorAll('td');return [td[0].textContent,(td[1]||{}).textContent||''];});
+var s=st(rows);a.classList.remove('st-open','st-later','st-closed','st-unk');a.classList.add('st-'+s[0]);var c=a.querySelector('.ctm');c.innerHTML='';var b=document.createElement('b');b.textContent=s[1];c.appendChild(b);if(s[2]){var m=document.createElement('small');m.textContent=s[2];c.appendChild(m);}
+[].forEach.call(a.querySelectorAll('table tr'),function(tr,i){tr.classList.toggle('now',days(rows[i][0]).indexOf(wd)>-1);});});}
+run();setInterval(run,60000);})();</script>"""
+
+
+def esc(v):
+    return html.escape(v or '', quote=True)
+
+
+def price_sum(s):
+    s = s or ''
+    if re.match(r'\s*(ללא עלות|חינם|כניסה חופשית)', s):
+        return 'חינם'
+    n = [int(a or b) for a, b in re.findall(r'(\d+)\s*₪|₪\s*(\d+)', s)]
+    if not n:
+        return s if len(s) <= 22 else s[:20] + '…'
+    return ('מ-' if len(set(n)) > 1 else '') + f'{min(n)} ₪'
+
+
+def nav_tools(addr):
+    if not addr:
+        return ''
+    q = urllib.parse.quote(addr)
+    return (f'<div class="ctools"><a href="https://waze.com/ul?q={q}&navigate=yes" rel="noopener">ניווט ב-Waze</a>'
+            f'<a href="https://www.google.com/maps/search/?api=1&query={q}" rel="noopener">Google Maps</a></div>')
+
+
+def place_card(raw, kind_override=None):
+    name = text(re.search(r'<div class="c-name">(.*?)</div>', raw, re.S).group(1))
+    km = re.search(r'<div class="c-kind">(.*?)</div>', raw)
+    kind = kind_override or (text(km.group(1)) if km else '')
+    wm = re.search(r'<span class="where">(.*?)</span>', raw)
+    where = text(wm.group(1)) if wm else ''
+    rows = re.findall(r'<div class="c-row"><b>([^<:]*):?</b>(.*?)</div>', raw, re.S)
+    hrs = re.findall(r'<tr><td>(.*?)</td><td[^>]*>(.*?)</td></tr>', raw)
+    links = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', raw)
+    web = next((h for h, _ in links if h.startswith('http') and 'wa.me/' not in h), '')
+    tel = next(((h, text(t)) for h, t in links if h.startswith('tel:')), None)
+    get = lambda l: next((text(v) for k, v in rows if k.strip() == l), '')
+    entry = get('כניסה') or get('מחיר')
+    addr = get('כתובת') or where
+    det = ''
+    for k, v in rows:
+        k = k.strip()
+        if (k.startswith('שעות') and hrs) or k in ('טלפון', 'קישור', 'קישורים', 'אתר'):
+            continue
+        v = re.sub(r'(<a )', r'\1rel="noopener" ', v) if 'rel=' not in v else v
+        det += f'<p><span class="lbl">{esc(k)}:</span> {v.strip()}</p>'
+    if hrs:
+        det += '<p><span class="lbl">שעות:</span></p><table>' + ''.join(f'<tr><td>{d}</td><td dir="ltr" style="text-align:right">{h}</td></tr>' for d, h in hrs) + '</table>'
+    reg = ''
+    if web:
+        lab = 'לאינסטגרם' if 'instagram.' in web else 'לפייסבוק' if re.search(r'facebook\.|fb\.', web) else 'לאתר המקום'
+        reg += f'<a class="cprim" href="{esc(html.unescape(web))}" rel="noopener">{lab}</a>'
+    elif tel:
+        reg += f'<a class="cprim" href="{esc(tel[0])}">התקשרות</a>'
+    if web and tel:
+        reg += f'<a class="ctel" href="{esc(tel[0])}">📞 <bdi dir="ltr">{esc(tel[1])}</bdi></a>'
+    if reg:
+        det += f'<div class="creg">{reg}</div>'
+    free = price_sum(entry) == 'חינם'
+    meta = (f'<span class="ip">{esc(where)}</span>' if where else '') + (f'<span class="ik">{esc(kind)}</span>' if kind else '') \
+        + (f'<span class="ic{" fr" if free else ""}">{esc(price_sum(entry))}</span>' if entry else '')
+    return (f'<details class="pc pl st-unk"><summary><div class="ctm"><b>שעות</b></div><div class="cbd"><h3>{esc(name)}</h3>'
+            f'<p class="cmeta">{meta}</p></div></summary><div class="cmore">{det}{nav_tools(addr)}</div></details>')
+
+
+def act_card(name, time, age='', place='', price='', link='', flag='', city=''):
+    tp = re.split(r'\s*[–-]\s*', time.strip()) if time else []
+    pm = re.match(r'(\d{1,2}):', time or '')
+    pm = ' pm' if pm and int(pm.group(1)) >= 12 else ''
+    tcol = (f'<b dir="ltr">{esc(tp[0])}</b>' + (f'<small>עד {esc(tp[1])}</small>' if len(tp) > 1 and tp[1] else '')) if tp and tp[0] else '<b>כל היום</b>'
+    free = price_sum(price) == 'חינם'
+    meta = (f'<span class="ip">{esc(place)}</span>' if place else '') + (f'<span class="ia">{esc(age)}</span>' if age else '') \
+        + (f'<span class="ic{" fr" if free else ""}">{esc(price_sum(price))}</span>' if price else '')
+    det = ''.join(f'<p><span class="lbl">{k}:</span> ' + (f'<bdi dir="ltr">{esc(v)}</bdi>' if k == 'שעה' else esc(v)) + '</p>' for k, v in [('שעה', time), ('גילאים', age), ('מקום', place), ('מחיר', price)] if v)
+    if link:
+        det += f'<div class="creg"><a class="cprim" href="{esc(link)}" rel="noopener">לפרטים והרשמה</a></div>'
+    det += nav_tools(place)
+    cattr = f' data-city="{esc(city)}"' if city else ''
+    return (f'<details class="pc ev{pm}"{cattr}><summary><div class="ctm">{tcol}</div><div class="cbd"><h3>{esc(name)}</h3>'
+            f'<p class="cmeta">{meta}</p>' + (f'<p class="cflags"><span class="cf">{esc(flag)}</span></p>' if flag else '')
+            + f'</div></summary><div class="cmore">{det}</div></details>')
 
 
 def cards_from(view_id, next_id):
@@ -117,6 +255,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 <footer><a href="/">לעמוד הראשי</a> · <a href="/about">אודות</a> · <a href="/legal">כללי הקהילה, מדיניות פרטיות ותנאי שימוש</a></footer>
 </main>
 {bnav}
+{PC_JS}
 </body></html>
 '''
 
@@ -126,13 +265,7 @@ gyms = [parse(c) for c in cards_from('v-play', 'v-cafes')]
 
 
 def card_html(g):
-    rows = ''.join(f'<tr><td>{html.escape(d)}</td><td dir="ltr" style="text-align:right">{html.escape(h)}</td></tr>' for d, h in g['hrs'])
-    raw = next(c for c in cards_from('v-play', 'v-cafes') if g['name'] in text(c))
-    extras = ''.join(m for m in re.findall(r'<div class="c-row">(?:(?!<b>כתובת:|<b>כניסה:|<b>שעות פעילות:).)*?</div>', raw, re.S))
-    return (f'<article class="card"><h3>{html.escape(g["name"])}</h3><div class="c-kind">ג׳ימבורי</div> <span class="where">{html.escape(g["city"])}</span>'
-            f'<div class="c-row"><b>כתובת:</b> {html.escape(g["addr"])}</div>'
-            + (f'<div class="c-row"><b>כניסה:</b> {html.escape(g["entry"])}</div>' if g['entry'] else '')
-            + f'<div class="c-row"><b>שעות פעילות:</b></div><table>{rows}</table>{extras}</article>')
+    return place_card(next(c for c in cards_from('v-play', 'v-cafes') if g['name'] == text(re.search(r'<div class="c-name">(.*?)</div>', c).group(1))))
 
 
 free_nah = [g['name'].replace("ג'ימבורי ", '') for g in gyms if g['city'] == 'נהריה' and g['entry'] == 'חינם']
@@ -145,7 +278,7 @@ cities = [c for c in order if c in by_city]
 
 body = '<nav class="toc" aria-label="לפי עיר">' + ''.join(f'<a href="#city-{i}">{c} ({len(by_city[c])})</a>' for i, c in enumerate(cities)) + '</nav>'
 for i, c in enumerate(cities):
-    body += f'<h2 id="city-{i}">ג׳ימבורי ב{c}</h2><div class="cards">' + ''.join(card_html(g) for g in by_city[c]) + '</div>'
+    body += f'<h2 id="city-{i}">ג׳ימבורי ב{c}</h2><div class="pcs">' + ''.join(card_html(g) for g in by_city[c]) + '</div>'
 
 def hrs_txt(g):
     return '; '.join(f'{d} {h}' for d, h in g['hrs'])
@@ -189,13 +322,13 @@ for c in cafes_raw:
     kind = text(re.search(r'<div class="c-kind">(.*?)</div>', c).group(1))
     m = re.search(r'<b>לילדים:</b>(.*?)</div>', c)
     kids = text(m.group(1)) if m else ''
-    cafes.append(dict(p, kind=kind, kids=kids, raw=raw_card(c)))
+    cafes.append(dict(p, kind=kind, kids=kids, raw=place_card(c)))
 groups = [('נהריה', [c for c in cafes if c['city'] == 'נהריה']),
           ('הגליל המערבי', [c for c in cafes if c['city'] != 'נהריה'])]
 body = '<nav class="toc" aria-label="לפי אזור">' + ''.join(f'<a href="#area-{i}">{n} ({len(l)})</a>' for i, (n, l) in enumerate(groups)) + '</nav>'
 for i, (n, l) in enumerate(groups):
     title = 'בתי קפה עם מדשאה בנהריה' if n == 'נהריה' else 'בתי קפה עם מדשאה בגליל המערבי'
-    body += f'<h2 id="area-{i}">{title}</h2><div class="cards">' + ''.join(c['raw'] for c in l) + '</div>'
+    body += f'<h2 id="area-{i}">{title}</h2><div class="pcs">' + ''.join(c['raw'] for c in l) + '</div>'
 
 def fri(c):
     for d, h in c['hrs']:
@@ -262,11 +395,9 @@ def tkey(a):
 body = '<nav class="toc" aria-label="לפי יום">' + ''.join(f'<a href="#day-{w}">{DAYS[w]}</a>' for w in sorted(weekly)) + '</nav>'
 aitems = []
 for w in sorted(weekly):
-    body += f'<h2 id="day-{w}">פעילויות לתינוקות ביום {DAYS[w]}</h2><div class="cards">'
+    body += f'<h2 id="day-{w}">פעילויות לתינוקות ביום {DAYS[w]}</h2><div class="pcs">'
     for a in sorted(weekly[w].values(), key=tkey):
-        rows = ''.join(f'<div class="c-row"><b>{k}:</b> ' + (f'<span dir="ltr">{html.escape(v)}</span>' if k == 'שעה' else html.escape(v)) + '</div>' for k, v in
-                       [('שעה', a['time']), ('גילאים', a['age']), ('מקום', a['place']), ('מחיר', a['price'])] if v)
-        body += f'<article class="card"><h3>{html.escape(a["name"])}</h3><div class="c-kind">ימי {DAYS[w]}</div>{rows}</article>'
+        body += act_card(a['name'], a['time'], a['age'], a['place'], a['price'], flag=f'כל יום {DAYS[w]}')
         aitems.append({"@type": "Thing", "name": a['name'], "description": f"ימי {DAYS[w]} {a['time']}, {a['place']}. {a['age']}".strip()})
     body += '</div>'
 free = sorted({re.split(r' – | \(', a['name'])[0] for w in weekly for a in weekly[w].values() if re.search(r'ללא עלות|חינם|כניסה חופשית', a['price'])})
@@ -333,11 +464,8 @@ for sh in shows:
         if cur:
             body += '</div></section>'
         cur = sh['date']
-        body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="cards">'
-    rows = ''.join(f'<div class="c-row"><b>{k}:</b> ' + (f'<span dir="ltr">{html.escape(v)}</span>' if k == 'שעה' else html.escape(v)) + '</div>'
-                   for k, v in [('שעה', sh['time']), ('גילאים', sh['age']), ('מקום', sh['place']), ('מחיר', sh['price'])] if v)
-    lk = f'<div class="c-row"><a href="{html.escape(sh["link"])}" rel="noopener">לפרטים והרשמה</a></div>' if sh['link'] else ''
-    body += f'<article class="card" data-city="{html.escape(sh["city"])}"><h3>{html.escape(sh["name"])}</h3><div class="c-kind">{html.escape(sh["city"])}</div>{rows}{lk}</article>'
+        body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
+    body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'])
     st = re.match(r'(\d{1,2}):(\d{2})', sh['time'])
     ev = {"@type": "Event", "name": sh['name'], "startDate": sh['date'] + (f"T{int(st.group(1)):02d}:{st.group(2)}:00+02:00" if st else ''),
           "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
@@ -358,10 +486,10 @@ if cur:
     body += '</div></section>'
 body += ('<style>.hf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.hf button{font:inherit;font-size:.9rem;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}'
          '.hf button.on{background:var(--accent);color:var(--accent-fg);border-color:transparent}.hf button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}'
-         '.hd{font-family:var(--f-display);font-size:1.15rem;margin:22px 0 0;color:var(--ink)}.hday[hidden],.card[hidden]{display:none}</style>'
+         '.hd{font-family:var(--f-display);font-size:1.15rem;margin:22px 0 0;color:var(--ink)}.hday[hidden],.pc[hidden]{display:none}</style>'
          '<script>(function(){var bs=document.querySelectorAll(".hf button");bs.forEach(function(b){b.addEventListener("click",function(){var c=b.getAttribute("data-c");'
          'bs.forEach(function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b?"true":"false");});'
-         'document.querySelectorAll(".hday").forEach(function(s){var any=false;s.querySelectorAll(".card").forEach(function(k){var ok=!c||k.getAttribute("data-city")===c;k.hidden=!ok;if(ok)any=true;});s.hidden=!any;});});});})();</script>')
+         'document.querySelectorAll(".hday").forEach(function(s){var any=false;s.querySelectorAll(".pc").forEach(function(k){var ok=!c||k.getAttribute("data-city")===c;k.hidden=!ok;if(ok)any=true;});s.hidden=!any;});});});})();</script>')
 body += ('<h2>פעילויות לתינוקות בחנוכה</h2><p>רוב המפגשים הקבועים לאמהות ותינוקות ממשיכים בחנוכה כרגיל, כמו גן עם אמא, מפגשי תנועה ומוזיקה ומפגשי הנקה. '
          'כל המפגשים לפי ימים נמצאים ב<a href="/baby-activities-nahariya">עמוד הפעילויות לתינוקות</a>, וכדאי לוודא מול המארגנת שהמפגש מתקיים בחג.</p>'
          '<h2>עוד רעיונות לימי החג</h2><p><a href="/gimboree-nahariya">ג׳ימבורי בנהריה</a>, ברוב המתנ״סים בכניסה חופשית, ו<a href="/cafes-nahariya">בתי קפה עם מדשאה</a> לבוקר יפה בחוץ.</p>')
@@ -420,11 +548,8 @@ def event_cards(evs, fallback_url):
             if cur:
                 body += '</div></section>'
             cur = sh['date']
-            body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="cards">'
-        rows = ''.join(f'<div class="c-row"><b>{k}:</b> ' + (f'<span dir="ltr">{html.escape(v)}</span>' if k == 'שעה' else html.escape(v)) + '</div>'
-                       for k, v in [('שעה', sh['time']), ('גילאים', sh['age']), ('מקום', sh['place']), ('מחיר', sh['price'])] if v)
-        lk = f'<div class="c-row"><a href="{html.escape(sh["link"])}" rel="noopener">לפרטים והרשמה</a></div>' if sh['link'] else ''
-        body += f'<article class="card" data-city="{html.escape(sh["city"])}"><h3>{html.escape(sh["name"])}</h3><div class="c-kind">{html.escape(sh["city"])}</div>{rows}{lk}</article>'
+            body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
+        body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'])
         st = re.match(r'(\d{1,2}):(\d{2})', sh['time'])
         ev = {"@type": "Event", "name": sh['name'], "startDate": sh['date'] + (f"T{int(st.group(1)):02d}:{st.group(2)}:00+02:00" if st else ''),
               "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
@@ -483,7 +608,7 @@ by_city2 = {}
 for g in gyms:
     by_city2.setdefault(g['city'], []).append(g)
 for c in [c for c in order if c in by_city2]:
-    rbody += f'<h3 class="hd">{html.escape(c)}</h3><div class="cards">' + ''.join(card_html(g) for g in by_city2[c]) + '</div>'
+    rbody += f'<h3 class="hd">{html.escape(c)}</h3><div class="pcs">' + ''.join(card_html(g) for g in by_city2[c]) + '</div>'
 soon = upcoming(is_show, TODAY, (datetime.date.today() + datetime.timedelta(days=21)).isoformat())
 if soon:
     sb, _ = event_cards(soon, f'{SITE}/rainy-day-nahariya')
