@@ -63,12 +63,39 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--today);outline-offs
 .B .row{display:flex;gap:8px;align-items:center}
 .B .row .tags{display:flex;flex-wrap:wrap;gap:5px;flex:1}
 .B .row .prim{min-height:38px;padding:0 14px;font-size:14px;flex:none}
+/* ---------- C: quiet card, one strong action ---------- */
+.C{background:var(--surface);border:1px solid #ece4e8;border-radius:12px}
+.C .hd{display:grid;grid-template-columns:56px 1fr 22px;gap:10px;width:100%;text-align:right;background:none;border:0;padding:12px 12px 12px 10px;font:inherit;color:inherit;cursor:pointer;align-items:start}
+.C .ctm{display:flex;flex-direction:column;align-items:flex-start;font-variant-numeric:tabular-nums;line-height:1.2}
+.C .ctm b{font-size:16px;font-weight:700;color:var(--title);display:inline-flex;align-items:center;gap:5px}
+.C .ctm i{display:block;width:8px;height:8px;border-radius:50%;background:#7fb8e6;margin-bottom:4px}
+.C.aft .ctm i{background:#f0a76a}
+.C .ctm small{font-size:12px;color:var(--muted)}
+.C .nm{display:block;font-size:16px;font-weight:700;line-height:1.35;color:var(--title)}
+.C .cm{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.C .cfl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.C .cflag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef3f8;color:#2c5d86}
+.C .cflag.th{background:var(--gold);color:var(--gold-fg)}
+.C .cflag.cx{background:#b23a63;color:#fff}
+.C .cchev{color:#9a929e;padding-top:2px;transition:transform .15s}
+.C.open .cchev{transform:rotate(180deg)}
+.C .more{margin:0 12px 12px;padding-top:10px;border-top:1px solid #f1ebee}
+.C .creg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 4px}
+.C .calt{font-size:14px;color:var(--muted)}
+.C .calt a{color:var(--title);font-weight:700}
+.C .ctools{display:flex;gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid #f1ebee}
+.C .ctools button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;border:0;background:none;color:#5b5560;font:600 12px 'Assistant',sans-serif;cursor:pointer;border-radius:10px}
+.C .ctools svg{width:20px;height:20px}
+.C .ccom{display:flex;align-items:center;gap:12px;margin-top:6px}
+.C .cgo{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #cfd8cf;background:#f4f8f4;color:var(--rec);font:700 14px 'Assistant',sans-serif;cursor:pointer}
+.C .cgo[aria-pressed="true"]{background:var(--rec);color:#fff;border-color:var(--rec)}
+.C .cbeen{border:0;background:none;color:var(--muted);font:600 14px 'Assistant',sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:40px;cursor:pointer}
 .hidden{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div class="intro"><h1>דוגמאות לכרטיס פעילות</h1>
   <p>אותן פעילויות של היום ומחר, בשני עיצובים. לחיצה על כרטיס פותחת את הפרטים. זה עמוד בדיקה בלבד, והכפתורים "אני מגיעה" ו"הייתי שם" כאן לא שומרים כלום.</p></div>
-<div class="top"><div class="switch" role="group" aria-label="בחירת דוגמה"><button type="button" data-v="A" aria-pressed="true">דוגמה א</button><button type="button" data-v="B" aria-pressed="false">דוגמה ב</button></div>
+<div class="top"><div class="switch" role="group" aria-label="בחירת דוגמה"><button type="button" data-v="A" aria-pressed="true">דוגמה א</button><button type="button" data-v="B" aria-pressed="false">דוגמה ב</button><button type="button" data-v="C" aria-pressed="false">דוגמה ג</button></div>
 </div>
 <main id="out"><p class="note">טוען את הפעילויות מהאתר…</p></main>
 <script>
@@ -146,10 +173,34 @@ function cardB(p){
    +'<div class="row"><span class="tags">'+tags(p)+(p.theme?'<span class="tag theme">היום: '+esc(p.theme)+'</span>':'')+'</span>'+cta+'</div>'
    +details(Object.assign({},p,{theme:''}),false)+'</article>';
 }
+function cardC(p){
+  var t=p.time.split(/[–-]/);
+  var meta=[p.place,p.age,p.free?'חינם':priceTxt(p.price)].filter(Boolean).map(esc).join(' · ');
+  var flag=p.cxl?'<span class="cflag cx">בוטל היום</span>':(!p.rec?'<span class="cflag">חד-פעמי</span>':'');
+  var h='<article class="C'+(p.aft?' aft':'')+(p.cxl?' cxlcard':'')+'"><button type="button" class="hd" aria-expanded="false">'
+   +'<span class="ctm"><i aria-hidden="true"></i><b dir="ltr">'+esc(t[0]||'')+'</b>'+(t[1]?'<small dir="ltr">'+esc(t[1])+'</small>':'')+'</span>'
+   +'<span class="cbd"><span class="nm">'+esc(p.nm)+'</span><span class="cm">'+meta+'</span>'
+   +((flag||p.theme)?'<span class="cfl">'+flag+(p.theme?'<span class="cflag th">היום: '+esc(p.theme)+'</span>':'')+'</span>':'')+'</span>'
+   +'<span class="cchev" aria-hidden="true">'+I.down+'</span></button>';
+  h+='<div class="more">';
+  p.desc.forEach(function(l){if(!/^מחיר/.test(l))h+='<p>'+esc(l)+'</p>';});
+  if(p.full)h+='<p><span class="lbl">מיקום:</span> '+esc(p.full)+'</p>';
+  if(p.price)h+='<p><span class="lbl">מחיר:</span> '+esc(p.price)+'</p>';
+  if(p.rec)h+='<p><span class="lbl">מתקיים:</span> '+esc(p.rec)+'</p>';
+  h+='<div class="creg">';
+  if(p.web)h+='<a class="prim" href="'+esc(p.web.h)+'" target="_blank" rel="noopener">'+(p.needReg?'להרשמה':'לפרטים באתר')+'</a>';
+  else if(p.tel)h+='<a class="prim" href="'+esc(p.tel.h)+'">התקשרות</a>';
+  if(p.web&&p.tel)h+='<span class="calt">או בטלפון <a href="'+esc(p.tel.h)+'" dir="ltr">'+esc(p.tel.t)+'</a></span>';
+  h+='</div>';
+  h+='<div class="ctools"><button type="button">'+I.nav+'ניווט</button><button type="button">'+I.cal+'ליומן</button><button type="button">'+I.share+'שיתוף</button></div>';
+  h+='<div class="ccom"><button type="button" class="cgo" aria-pressed="false">אני מגיעה</button><button type="button" class="cbeen">הייתי שם? ספרי לנו</button></div>';
+  return h+'</div></article>';
+}
+document.addEventListener('click',function(e){var g=e.target.closest('.cgo');if(!g)return;var on=g.getAttribute('aria-pressed')!=='true';g.setAttribute('aria-pressed',on?'true':'false');g.textContent=on?'✓ אני מגיעה':'אני מגיעה';});
 var data=[],V='A';
 function render(){
   var o=document.getElementById('out'),h='';
-  data.forEach(function(d){h+='<h2 class="dayh">'+esc(d.title)+'</h2><div class="list">'+d.items.map(V==='A'?cardA:cardB).join('')+'</div>';});
+  data.forEach(function(d){h+='<h2 class="dayh">'+esc(d.title)+'</h2><div class="list">'+d.items.map(V==='A'?cardA:V==='B'?cardB:cardC).join('')+'</div>';});
   o.innerHTML=h||'<p class="note">לא נמצאו פעילויות להיום ולמחר.</p>';
 }
 document.addEventListener('click',function(e){
