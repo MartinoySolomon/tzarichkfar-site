@@ -1415,7 +1415,7 @@ body:has(.newsbar:not([hidden])) .totop,body:has(.newsbar:not([hidden])) .sharef
           toast(nx?('אין פעילות שמתאימה לסינון ב'+shortDay(iso).replace('יום ','')+'. מוצג היום הקרוב עם פעילות.'):('אין פעילות שמתאימה לסינון ב'+shortDay(iso).replace('יום ','')+'. אפשר לנקות את הסינון.'));
           el=nx;
         } else if(el&&!st.quiet){toast('מוצג '+shortDay(iso));}
-        if(el&&!el.hidden){jumpTo(el);jumped=true;el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},1200);}
+        if(el&&!el.hidden){jumpTo(el);jumped=true;}
       }
       else if(isM(v)){var tt2=$('t-'+v);if(tt2){toast('נבחר '+shortDay(iso));jumpTo(tt2);jumped=true;}}
     }
@@ -1432,7 +1432,7 @@ body:has(.newsbar:not([hidden])) .totop,body:has(.newsbar:not([hidden])) .sharef
     de.style.setProperty('scroll-behavior','auto','important');document.body.style.setProperty('scroll-behavior','auto','important');
     var mn=document.getElementById('mini'),br0=document.querySelector('.brand');
     if(mn&&br0){var bb=br0.offsetTop+br0.offsetHeight,y0=el.getBoundingClientRect().top+sy()-$('stick').offsetHeight-8;
-      if(y0<bb+400){window.__noMini=true;mn.classList.remove('on');mn.setAttribute('aria-hidden','true');de.style.setProperty('--mh','0px');}
+      window.__noMini=false;if(y0<bb){mn.classList.remove('on');mn.setAttribute('aria-hidden','true');de.style.setProperty('--mh','0px');}
       else{window.__noMini=false;mn.classList.add('on');mn.setAttribute('aria-hidden','false');de.style.setProperty('--mh',(mn.offsetHeight||50)+'px');}}
     function want(){return $('stick').offsetHeight+8+(parseFloat(getComputedStyle(de).getPropertyValue('--mh'))||0);}
     function native(){try{el.scrollIntoView({block:'start',behavior:'instant'});}catch(e){try{el.scrollIntoView(true);}catch(e2){}}}
