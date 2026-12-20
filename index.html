@@ -135,7 +135,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .play b{color:var(--ink)}
 .play bdi,.play .t{unicode-bidi:isolate}
 .day{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding-block:14px;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--hh,120px) + var(--mh,0px) + env(safe-area-inset-top,0px) + 8px)}
-.day header{text-align:center;position:sticky;top:calc(var(--hh,120px) + var(--mh,0px) + env(safe-area-inset-top,0px) + 8px);align-self:start}
+.day header{text-align:center;position:sticky;top:calc(var(--hh,120px) + var(--mh,0px) + env(safe-area-inset-top,0px) - 1px);align-self:start}
 .dn{display:block;font-family:var(--f-display);font-size:1.15rem;line-height:1.1;color:var(--ink)}
 .dw{display:block;font-size:.64rem;color:var(--muted)}
 .day.wk .dn{color:var(--muted)}
