@@ -1633,7 +1633,7 @@ function fb(){try{var r=document.createRange();r.selectNodeContents(document.get
   function fbFill(el,d){if(!d||!d.n){fill(el,'');return;}var tags=[];if(d.n>=MIN)tags=Object.keys(d.t||{}).sort(function(a,c){return d.t[c]-d.t[a];}).slice(0,6).map(function(k){return d.n>1?k+' ('+d.t[k]+')':k;});fill(el,d.n===1?'אמא אחת הייתה שם':d.n+' אמהות היו שם',tags);}
   function goText(n){return !n?'':n===1?'אמא אחת מגיעה':n+' מגיעות';}
   function render(){
-    Object.keys(fbEls).forEach(function(k){var isDone=done.indexOf(k)>-1;fbEls[k].forEach(function(o){fbFill(o.sum,data.fb[k]);o.btn.disabled=isDone;var inAct=!!o.btn.closest('article.act');o.btn.textContent=isDone?(inAct?'סיפרת לנו, תודה 💜':'הייתי שם ✓'):(inAct?'היית שם? ספרי לאמהות אחרות':'הייתי שם');});});
+    Object.keys(fbEls).forEach(function(k){var isDone=done.indexOf(k)>-1;fbEls[k].forEach(function(o){fbFill(o.sum,data.fb[k]);o.btn.disabled=isDone;var inAct=o.btn.getAttribute('data-act')==='1'||!!o.btn.closest('article.act');o.btn.textContent=isDone?(inAct?'סיפרת לנו, תודה 💜':'הייתי שם ✓'):(inAct?'היית שם? ספרי לאמהות אחרות':'הייתי שם');});});
     Object.keys(goEls).forEach(function(k){var on=mine.indexOf(k)>-1,n=data.go[k]||0;if(on&&n<1)n=1;goEls[k].forEach(function(o){fill(o.sum,goText(n));if(on){var nt=document.createElement('span');nt.className='fbnote';nt.textContent='הסימון אינו הרשמה';o.sum.appendChild(nt);}o.btn.setAttribute('aria-pressed',on?'true':'false');o.btn.textContent=on?'אני מגיעה ✓':'אני מגיעה!';});});
     if(window.__cardSoc)window.__cardSoc();
   }
@@ -1930,7 +1930,7 @@ function build(a){
     go=fbrow.querySelector('.gobtn');fbb=btns.filter(function(b){return !b.classList.contains('gobtn');})[0]||null;
     if(go)s1=sums[btns.indexOf(go)]||null;if(fbb)s2=sums[btns.indexOf(fbb)]||null;
     fbrow.remove();if(fbinfo)fbinfo.remove();}
-  if(fbb&&fbb.textContent==='הייתי שם')fbb.textContent='היית שם? ספרי לאמהות אחרות';
+  if(fbb){fbb.setAttribute('data-act','1');if(fbb.textContent==='הייתי שם')fbb.textContent='היית שם? ספרי לאמהות אחרות';else if(fbb.textContent==='הייתי שם ✓')fbb.textContent='סיפרת לנו, תודה 💜';}
   if(tools)tools.remove();
   a.__cv={id:id,full:full,price:price,web:web,tel:tel,needReg:needReg,L:L,go:go,fbb:fbb,s1:s1,s2:s2,tools:tools,built:false};
   // name: dim the trailing (…) part without changing its text
