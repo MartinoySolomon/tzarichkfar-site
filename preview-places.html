@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--today);outline-offs
 .P .more{display:none;margin:0 12px;padding:10px 0 4px;border-top:1px dashed var(--line)}
 .P.open .more{display:block}
 .P .more p{margin:0 0 6px}
+.P .more p a{color:var(--ink);font-weight:600;text-underline-offset:3px}
 .P .lbl{color:var(--muted);font-weight:600}
 .P table{border-collapse:collapse;width:100%;margin:2px 0 8px;font-size:14px}
 .P td{padding:4px 2px;border-bottom:1px dotted var(--line)}
@@ -85,9 +86,9 @@ function days(spec){var out=[];spec=spec.replace(/שבת/g,'ש׳').replace(/ער
 function ivs(t){if(/סגור/.test(t))return [];var r=[],re=/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/g,m;while((m=re.exec(t)))r.push([+m[1]*60+ +m[2],+m[3]*60+ +m[4]]);return r;}
 function hhmm(x){return Math.floor(x/60)+':'+('0'+x%60).slice(-2);}
 var DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-function status(rows){var now=new Date(),wd=now.getDay(),mn=now.getHours()*60+now.getMinutes();
+function status(rows,note){var now=new Date(),wd=now.getDay(),mn=now.getHours()*60+now.getMinutes();
   var by={},any=false;rows.forEach(function(r){var ds=days(r[0]),iv=ivs(r[1]);if(ds.length)any=true;ds.forEach(function(d){by[d]=(by[d]||[]).concat(iv);});});
-  if(!any)return {c:'unk',b:'שעות בפרטים',s:''};
+  if(!any)return {c:'unk',b:/באתר/.test(note)&&!/עסק/.test(note)?'השעות באתר':'השעות משתנות',s:''};
   var t=(by[wd]||[]).sort(function(a,b){return a[0]-b[0];});
   for(var i=0;i<t.length;i++){if(mn>=t[i][0]&&mn<t[i][1])return {c:'open',b:'פתוח',s:'עד '+hhmm(t[i][1])};if(mn<t[i][0])return {c:'later',b:'נפתח',s:'ב-'+hhmm(t[i][0])};}
   for(var k=1;k<=7;k++){var d=(wd+k)%7,x=(by[d]||[]).sort(function(a,b){return a[0]-b[0];});if(x.length)return {c:'closed',b:'סגור עכשיו',s:(k===1?'מחר ':'ב'+DN[d]+' ')+hhmm(x[0][0])};}
@@ -99,7 +100,7 @@ function card(c,kind){
   var rows=[].map.call(c.querySelectorAll('.c-row'),function(r){var b=r.querySelector('b');return {l:b?b.textContent.replace(':','').trim():'',h:r.innerHTML.replace(/^\s*<b>[^<]*<\/b>\s*/,''),t:r.textContent.replace(/^[^:]*:\s*/,'').trim()};});
   var get=function(l){var r=rows.filter(function(x){return x.l===l;})[0];return r?r.t:'';};
   var hrs=[].map.call(c.querySelectorAll('.hrs tr'),function(tr){var td=tr.querySelectorAll('td');return [td[0].textContent.trim(),(td[1]||{}).textContent||''];});
-  var st=status(hrs),entry=get('כניסה')||get('מחיר'),free=/חינם/.test(entry);
+  var hnote=(rows.filter(function(x){return /שעות/.test(x.l);})[0]||{}).t||'';var st=status(hrs,hnote),entry=get('כניסה')||get('מחיר'),free=/חינם/.test(entry);
   var fb=API.fb[name],demo=false;if(!fb&&!demoDone&&kind==='play'){demoDone=true;demo=true;fb={n:3,t:{'נקי ומסודר':3,'צוות נעים':2,'נוח עם עגלה':2,'צפוף בשעות העומס':1}};}
   var tel=c.querySelector('a[href^="tel:"]'),web=[].filter.call(c.querySelectorAll('a[href^="http"]'),function(a){return 1;})[0];
   var h='<article class="P '+st.c+'"><div class="ph"><div class="st"><b>'+esc(st.b)+'</b>'+(st.s?'<small>'+esc(st.s)+'</small>':'')+'</div><div class="bd">'
@@ -107,7 +108,7 @@ function card(c,kind){
    +'<p class="meta"><span>'+I.pin+esc(where||get('כתובת'))+'</span>'+(k?'<span>'+I.kind+esc(k)+'</span>':'')+(entry?'<span class="'+(free?'fr':'')+'">'+I.coin+esc(free?'חינם':entry.length>24?entry.slice(0,22)+'…':entry)+'</span>':'')+'</p>'
    +(fbTxt(fb)?'<p class="soc">💜 '+esc(fbTxt(fb))+(demo?' <em class="demo">(לדוגמה)</em>':'')+'</p>':'')
    +'</div></div><div class="more">';
-  rows.forEach(function(r){if(!r.l||/שעות/.test(r.l)||r.l==='כניסה'||r.l==='טלפון'||r.l==='קישור')return;h+='<p><span class="lbl">'+esc(r.l)+':</span> '+r.h+'</p>';});
+  rows.forEach(function(r){if(!r.l||(/שעות/.test(r.l)&&hrs.length)||r.l==='כניסה'||r.l==='טלפון'||r.l==='קישור')return;h+='<p><span class="lbl">'+esc(r.l)+':</span> '+r.h+'</p>';});
   if(entry)h+='<p><span class="lbl">כניסה:</span> '+esc(entry)+'</p>';
   if(hrs.length){var wd=new Date().getDay();h+='<p class="lbl">שעות:</p><table>'+hrs.map(function(r){return '<tr'+(days(r[0]).indexOf(wd)>-1?' class="now"':'')+'><td>'+esc(r[0])+'</td><td dir="ltr">'+esc(r[1])+'</td></tr>';}).join('')+'</table>';}
   var reg='';if(web)reg+='<a class="prim" href="'+esc(web.getAttribute('href'))+'" target="_blank" rel="noopener">'+esc(/instagram/.test(web.href)?'לאינסטגרם':/facebook/.test(web.href)?'לפייסבוק':'לאתר')+'</a>';
