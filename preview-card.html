@@ -90,12 +90,48 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--today);outline-offs
 .C .cgo{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #cfd8cf;background:#f4f8f4;color:var(--rec);font:700 14px 'Assistant',sans-serif;cursor:pointer}
 .C .cgo[aria-pressed="true"]{background:var(--rec);color:#fff;border-color:var(--rec)}
 .C .cbeen{border:0;background:none;color:var(--muted);font:600 14px 'Assistant',sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:40px;cursor:pointer}
+/* ---------- D: colored time column, quiet body, one strong action ---------- */
+.D{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.D .hd{display:grid;grid-template-columns:64px 1fr;width:100%;text-align:right;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.D .dtm{display:flex;flex-direction:column;align-items:center;padding:12px 4px;background:var(--tm);border-inline-end:3px solid var(--tmd);font-variant-numeric:tabular-nums;line-height:1.15}
+.D.aft .dtm{background:var(--ta);border-color:var(--tad)}
+.D .dtm b{font-size:17px;font-weight:800;color:#1f4f7a}
+.D.aft .dtm b{color:#8a4a1c}
+.D .dtm small{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.D .dbd{padding:10px 12px 11px}
+.D .dtop{display:flex;gap:8px;align-items:flex-start}
+.D .nm{flex:1;font-size:16px;font-weight:700;line-height:1.35;color:var(--title)}
+.D .dchev{color:var(--ink);background:var(--surface2);border-radius:999px;width:26px;height:26px;display:grid;place-items:center;flex:none;transition:transform .15s}
+.D.open .dchev{transform:rotate(180deg)}
+.D .dm{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:14px;color:#4d4752}
+.D .dm .i{display:inline-flex;align-items:center;gap:4px}
+.D .dm svg{width:15px;height:15px;flex:none}
+.D .dm .pl svg{color:var(--ink)}
+.D .dm .ag svg{color:#7a5cc0}
+.D .dm .pr svg{color:#c27a1a}
+.D .dm .fr{color:var(--rec);font-weight:700}.D .dm .fr svg{color:var(--rec)}
+.D .dfl{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.D .dflag{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;line-height:1.5}
+.D .dflag.one{background:#e6f0fb;color:#1f4f7a}
+.D .dflag.th{background:var(--gold);color:var(--gold-fg)}
+.D .dflag.cx{background:#b23a63;color:#fff}
+.D .more{margin:0 12px 12px;padding-top:10px;border-top:1px dashed var(--line)}
+.D .dreg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 10px}
+.D .dtel{color:var(--title);font-weight:700;text-decoration:none;font-size:15px}
+.D .dbar{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #f1ebee}
+.D .dgo{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #d9c8ec;background:#f5effb;color:#5b3d8f;font:700 14px 'Assistant',sans-serif;cursor:pointer}
+.D .dgo[aria-pressed="true"]{background:#6c4aa8;border-color:#6c4aa8;color:#fff}
+.D .dtools{margin-inline-start:auto;display:flex;gap:2px}
+.D .dtools button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#5b5560;cursor:pointer}
+.D .dtools button:hover{background:var(--surface2)}
+.D .dtools svg{width:21px;height:21px}
+.D .dbeen{display:block;margin-top:6px;border:0;background:none;color:var(--muted);font:600 13.5px 'Assistant',sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0;cursor:pointer}
 .hidden{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div class="intro"><h1>דוגמאות לכרטיס פעילות</h1>
   <p>אותן פעילויות של היום ומחר, בשני עיצובים. לחיצה על כרטיס פותחת את הפרטים. זה עמוד בדיקה בלבד, והכפתורים "אני מגיעה" ו"הייתי שם" כאן לא שומרים כלום.</p></div>
-<div class="top"><div class="switch" role="group" aria-label="בחירת דוגמה"><button type="button" data-v="A" aria-pressed="true">דוגמה א</button><button type="button" data-v="B" aria-pressed="false">דוגמה ב</button><button type="button" data-v="C" aria-pressed="false">דוגמה ג</button></div>
+<div class="top"><div class="switch" role="group" aria-label="בחירת דוגמה"><button type="button" data-v="A" aria-pressed="true">דוגמה א</button><button type="button" data-v="B" aria-pressed="false">דוגמה ב</button><button type="button" data-v="C" aria-pressed="false">דוגמה ג</button><button type="button" data-v="D" aria-pressed="false">דוגמה ד</button></div>
 </div>
 <main id="out"><p class="note">טוען את הפעילויות מהאתר…</p></main>
 <script>
@@ -196,11 +232,37 @@ function cardC(p){
   h+='<div class="ccom"><button type="button" class="cgo" aria-pressed="false">אני מגיעה</button><button type="button" class="cbeen">הייתי שם? ספרי לנו</button></div>';
   return h+'</div></article>';
 }
-document.addEventListener('click',function(e){var g=e.target.closest('.cgo');if(!g)return;var on=g.getAttribute('aria-pressed')!=='true';g.setAttribute('aria-pressed',on?'true':'false');g.textContent=on?'✓ אני מגיעה':'אני מגיעה';});
+document.addEventListener('click',function(e){var g=e.target.closest('.cgo');if(!g)return;var on=g.getAttribute('aria-pressed')!=='true';g.setAttribute('aria-pressed',on?'true':'false');g.textContent=(g.classList.contains('dgo')?'💜 ':'')+(on?'✓ אני מגיעה':'אני מגיעה');});
+function cardD(p){
+  var t=p.time.split(/[–-]/);
+  var fl='';
+  if(p.cxl)fl+='<span class="dflag cx">בוטל היום</span>';
+  if(!p.rec)fl+='<span class="dflag one">✨ חד-פעמי</span>';
+  if(p.theme)fl+='<span class="dflag th">היום: '+esc(p.theme)+'</span>';
+  var h='<article class="D'+(p.aft?' aft':'')+(p.cxl?' cxlcard':'')+'"><button type="button" class="hd" aria-expanded="false">'
+   +'<span class="dtm"><b dir="ltr">'+esc(t[0]||'')+'</b>'+(t[1]?'<small>עד <span dir="ltr">'+esc(t[1])+'</span></small>':'')+'</span>'
+   +'<span class="dbd"><span class="dtop"><span class="nm">'+esc(p.nm)+'</span><span class="dchev" aria-hidden="true">'+I.down+'</span></span>'
+   +'<span class="dm"><span class="i pl">'+I.pin+esc(p.place)+'</span>'+(p.age?'<span class="i ag">'+I.kid+esc(p.age)+'</span>':'')
+   +'<span class="i pr'+(p.free?' fr':'')+'">'+I.coin+(p.free?'חינם':esc(priceTxt(p.price)))+'</span></span>'
+   +(fl?'<span class="dfl">'+fl+'</span>':'')+'</span></button>';
+  h+='<div class="more">';
+  p.desc.forEach(function(l){if(!/^מחיר/.test(l))h+='<p>'+esc(l)+'</p>';});
+  if(p.full)h+='<p><span class="lbl">כתובת:</span> '+esc(p.full)+'</p>';
+  if(p.price)h+='<p><span class="lbl">מחיר:</span> '+esc(p.price)+'</p>';
+  if(p.rec)h+='<p><span class="lbl">מתקיים:</span> '+esc(p.rec)+'</p>';
+  h+='<div class="dreg">';
+  if(p.web)h+='<a class="prim" href="'+esc(p.web.h)+'" target="_blank" rel="noopener">'+(p.needReg?'להרשמה':'לפרטים באתר')+'</a>';
+  else if(p.tel)h+='<a class="prim" href="'+esc(p.tel.h)+'">התקשרות</a>';
+  if(p.web&&p.tel)h+='<a class="dtel" href="'+esc(p.tel.h)+'">📞 <span dir="ltr">'+esc(p.tel.t)+'</span></a>';
+  h+='</div>';
+  h+='<div class="dbar"><button type="button" class="cgo dgo" aria-pressed="false">💜 אני מגיעה</button><span class="dtools"><button type="button" aria-label="ניווט">'+I.nav+'</button><button type="button" aria-label="ליומן">'+I.cal+'</button><button type="button" aria-label="שיתוף">'+I.share+'</button></span></div>';
+  h+='<button type="button" class="dbeen">הייתי שם? ספרי לאמהות אחרות</button>';
+  return h+'</div></article>';
+}
 var data=[],V='A';
 function render(){
   var o=document.getElementById('out'),h='';
-  data.forEach(function(d){h+='<h2 class="dayh">'+esc(d.title)+'</h2><div class="list">'+d.items.map(V==='A'?cardA:V==='B'?cardB:cardC).join('')+'</div>';});
+  data.forEach(function(d){h+='<h2 class="dayh">'+esc(d.title)+'</h2><div class="list">'+d.items.map(V==='A'?cardA:V==='B'?cardB:V==='C'?cardC:cardD).join('')+'</div>';});
   o.innerHTML=h||'<p class="note">לא נמצאו פעילויות להיום ולמחר.</p>';
 }
 document.addEventListener('click',function(e){
