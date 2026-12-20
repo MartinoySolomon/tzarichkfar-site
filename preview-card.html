@@ -114,12 +114,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--today);outline-offs
 .D .dflag.th{background:var(--gold);color:var(--gold-fg)}
 .D .dflag.cx{background:#b23a63;color:#fff}
 .D .more{margin:0 12px 12px;padding-top:10px;border-top:1px dashed var(--line)}
-.D .dreg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 10px}
+.D .dreg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 4px;padding-bottom:12px;border-bottom:1px solid #f1ebee}
 .D .dtel{color:var(--title);font-weight:700;text-decoration:none;font-size:15px}
 .D .dflag.rec{background:#e9f4f0;color:#2f6b5f}.D .dflag svg{width:14px;height:14px;flex:none}
 .D .dsoc{display:block;margin-top:6px;font-size:13px;color:var(--ink);font-weight:600}
 .D .dsoc em,.D .dfb em{font-style:normal;color:var(--muted);font-weight:400;font-size:12px}
-.D .dtl{border-bottom:1px solid #f1ebee;padding-bottom:6px}
+.D .dtl{margin-top:12px;padding-top:6px;border-top:1px solid #f1ebee}
 .D .dcom{margin-top:10px}.D .dfbw{margin-top:12px}
 .D .dfb{background:var(--surface2);border-radius:12px;padding:8px 10px;margin-bottom:2px;font-size:14px}
 .D .dfb b{color:var(--title)}
@@ -271,7 +271,6 @@ function cardD(p){
   else if(p.tel)h+='<a class="prim" href="'+esc(p.tel.h)+'">התקשרות</a>';
   if(p.web&&p.tel)h+='<a class="dtel" href="'+esc(p.tel.h)+'">📞 <span dir="ltr">'+esc(p.tel.t)+'</span></a>';
   h+='</div>';
-  h+='<div class="ctools dtl"><button type="button">'+I.nav+'ניווט</button><button type="button">'+I.cal+'ליומן</button><button type="button">'+I.share+'שיתוף</button></div>';
   h+='<div class="dcom">';
   h+='<div class="dgorow"><button type="button" class="dgo" aria-pressed="false">אני מגיעה!</button><span class="dgon">'+esc(goTxt(go))+'</span></div>';
   h+='<div class="dfbw">';
@@ -280,7 +279,8 @@ function cardD(p){
     h+='<div class="dfb"><b>'+esc(fbTxt(fb))+'</b>'+(demo?' <em>(לדוגמה)</em>':'')+'<span class="dfbt">'+tags.map(function(k){return '<span class="fbtag">'+esc(k)+(fb.n>1?' ('+fb.t[k]+')':'')+'</span>';}).join('')+'</span></div>';
   }
   h+='<button type="button" class="dbeen">היית שם? ספרי לאמהות אחרות</button></div>';
-  return h+'</div></div></article>';
+  h+='</div><div class="ctools dtl"><button type="button">'+I.nav+'ניווט</button><button type="button">'+I.cal+'ליומן</button><button type="button">'+I.share+'שיתוף</button></div>';
+  return h+'</div></article>';
 }
 document.addEventListener('click',function(e){var g=e.target.closest('.dgo');if(!g)return;var c=g.closest('article'),n=+c.dataset.go,on=g.getAttribute('aria-pressed')!=='true';
   g.setAttribute('aria-pressed',on?'true':'false');g.textContent=on?'אני מגיעה ✓':'אני מגיעה!';var m=n+(on?1:0);
