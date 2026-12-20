@@ -96,8 +96,7 @@ PC_CSS = (ICONS +
  '.pc .creg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px;padding-bottom:12px;border-bottom:1px solid var(--div)}'
  '.pc a.cprim{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--prim-fg);font-weight:700;text-decoration:none}'
  '.pc a.ctel{color:var(--title);font-weight:700;text-decoration:none}'
- '.pc .ctools{display:flex;gap:4px;margin-top:10px;padding:4px 0;border-top:1px solid var(--div)}'
- '.pc .ctools a.wa{color:#1a7f4b}:root[data-theme="dark"] .pc .ctools a.wa{color:#6fd39b}.pc .ctools a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--fg);font-weight:600;font-size:.86rem;text-decoration:none;border-radius:10px}'
+ '.pc .ctools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin-top:10px;padding:6px 0 2px;border-top:1px solid var(--div)}.pc .ctools>a,.pc .nvb{border:0;background:none;font:inherit;display:flex;align-items:center;justify-content:center;width:48px;height:44px;border-radius:12px;color:var(--fg);cursor:pointer;list-style:none}.pc .nvb[aria-expanded=true]{background:var(--surface2)}.pc .ctools svg{width:22px;height:22px}.pc .nvb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pc .ctools a.wa{color:#1a7f4b}.pc .ctools a.wa svg{fill:currentColor}:root[data-theme="dark"] .pc .ctools a.wa{color:#6fd39b}.pc .nvo[hidden]{display:none}.pc .nvo{flex-basis:100%;display:flex;justify-content:center;gap:10px;padding:4px 0 6px}.pc .nvo a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);font-weight:700;font-size:.88rem;text-decoration:none}'
 )
 style = style.replace('</style>', PC_CSS + '</style>')
 
@@ -113,7 +112,7 @@ for(var d=1;d<=7;d++){var x=(by[(wd+d)%7]||[]).slice().sort(srt);if(x.length)ret
 function run(){var wd=new Date().getDay();document.querySelectorAll('.pc.pl').forEach(function(a){var rows=[].map.call(a.querySelectorAll('table tr'),function(tr){var td=tr.querySelectorAll('td');return [td[0].textContent,(td[1]||{}).textContent||''];});
 var s=st(rows);a.classList.remove('st-open','st-later','st-closed','st-unk');a.classList.add('st-'+s[0]);var c=a.querySelector('.ctm');c.innerHTML='';var b=document.createElement('b');b.textContent=s[1];c.appendChild(b);if(s[2]){var m=document.createElement('small');m.textContent=s[2];c.appendChild(m);}
 [].forEach.call(a.querySelectorAll('table tr'),function(tr,i){tr.classList.toggle('now',days(rows[i][0]).indexOf(wd)>-1);});});}
-run();setInterval(run,60000);})();</script>"""
+run();setInterval(run,60000);document.addEventListener('click',function(e){var b=e.target.closest('.nvb');if(!b)return;var o=b.parentNode.querySelector('.nvo'),on=o.hidden;o.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');});})();</script>"""
 
 
 def esc(v):
@@ -133,15 +132,22 @@ def price_sum(s):
 PAGE_URL = SITE + '/'
 
 
+NAV_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>'
+
+
 def nav_tools(addr, share=''):
     out = ''
     if addr:
         q = urllib.parse.quote(addr)
-        out += (f'<a href="https://waze.com/ul?q={q}&navigate=yes" rel="noopener">ניווט ב-Waze</a>'
-                f'<a href="https://www.google.com/maps/search/?api=1&query={q}" rel="noopener">Google Maps</a>')
+        nvo = (f'<div class="nvo" hidden><a href="https://waze.com/ul?q={q}&navigate=yes" rel="noopener">Waze</a>'
+               f'<a href="https://www.google.com/maps/search/?api=1&query={q}" rel="noopener">Google Maps</a></div>')
+        out += f'<button type="button" class="nvb" aria-expanded="false" aria-label="ניווט" title="ניווט">{NAV_SVG}</button>'
+    else:
+        nvo = ''
     if share:
-        out += f'<a class="wa" href="https://wa.me/?text={urllib.parse.quote(share + chr(10) + chr(10) + PAGE_URL)}" rel="noopener">שיתוף בוואטסאפ</a>'
-    return f'<div class="ctools">{out}</div>' if out else ''
+        out += f'<a class="wa" aria-label="שיתוף בוואטסאפ" title="שיתוף בוואטסאפ" href="https://wa.me/?text={urllib.parse.quote(share + chr(10) + chr(10) + PAGE_URL)}" rel="noopener">{WA_SVG}</a>'
+    return f'<div class="ctools">{out}{nvo}</div>' if out else ''
 
 
 def place_card(raw, kind_override=None):
