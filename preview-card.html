@@ -54,6 +54,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--today);outline-offs
 .B{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;border-inline-start:6px solid var(--tmd)}
 .B.aft{border-inline-start-color:var(--tad)}
 .B .det{display:block;width:100%;text-align:right;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.B .chev{float:left;display:inline-flex;align-items:center;gap:2px;margin:0 8px 0 0;color:var(--ink);font-size:13px;font-weight:700;background:var(--surface2);border-radius:999px;padding:2px 6px 2px 8px}.B .chev svg{transition:transform .15s}.B.open .chev svg{transform:rotate(180deg)}
 .B .nm{display:block;font-size:16px;font-weight:700;line-height:1.35;margin:0 0 3px;color:var(--title)}
 .B .meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--title);margin:0 0 6px}
 .B .meta>span{display:inline-flex;align-items:center;gap:4px}
@@ -140,7 +141,7 @@ function priceTxt(s){var v=shortPrice(s);return /^\d+$/.test(v)?v+' ₪':v;}
 function shortPrice(s){s=s||'';var m=/(\d+)\s*₪|₪\s*(\d+)/.exec(s);return m?(m[1]||m[2]):s.slice(0,14);}
 function cardB(p){
   var cta=p.web?'<a class="prim" href="'+esc(p.web.h)+'" target="_blank" rel="noopener">'+(p.needReg?'להרשמה':'לפרטים')+'</a>':(p.tel?'<a class="prim" href="'+esc(p.tel.h)+'">התקשרות</a>':'');
-  return '<article class="B'+(p.aft?' aft':'')+(p.cxl?' cxlcard':'')+'"><button type="button" class="det" aria-expanded="false"><span class="nm">'+esc(p.nm)+'</span>'
+  return '<article class="B'+(p.aft?' aft':'')+(p.cxl?' cxlcard':'')+'"><button type="button" class="det" aria-expanded="false"><span class="chev" aria-hidden="true"><span class="mlbl">פרטים</span>'+I.down+'</span><span class="nm">'+esc(p.nm)+'</span>'
    +'<span class="meta"><span>'+I.clock+'<b dir="ltr">'+esc(p.time)+'</b></span><span>'+I.pin+esc(p.place)+'</span>'+(p.age?'<span>'+I.kid+esc(p.age)+'</span>':'')+'<span>'+I.coin+(p.free?'חינם':esc(priceTxt(p.price)))+'</span></span></button>'
    +'<div class="row"><span class="tags">'+tags(p)+(p.theme?'<span class="tag theme">היום: '+esc(p.theme)+'</span>':'')+'</span>'+cta+'</div>'
    +details(Object.assign({},p,{theme:''}),false)+'</article>';
@@ -154,7 +155,7 @@ function render(){
 document.addEventListener('click',function(e){
   var b=e.target.closest('.hd,.det');if(!b)return;
   var c=b.closest('article');var op=!c.classList.contains('open');c.classList.toggle('open',op);b.setAttribute('aria-expanded',op?'true':'false');
-  if(b.classList.contains('det'))b.textContent=op?'פחות פרטים':'עוד פרטים';
+  var lb=b.querySelector('.mlbl');if(lb)lb.textContent=op?'פחות':'פרטים';
 });
 document.querySelectorAll('.switch button').forEach(function(b){b.addEventListener('click',function(){V=b.dataset.v;document.querySelectorAll('.switch button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});render();});});
 fetch('/').then(function(r){return r.text();}).then(function(t){
