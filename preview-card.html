@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>דוגמאות לכרטיס פעילות | צריך כפר שלם</title>
+<style>
+@font-face{font-family:'Assistant';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/assistant-var.woff) format('woff')}
+@font-face{font-family:'Playpen Sans Hebrew';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/playpen-hebrew-var.woff) format('woff')}
+:root{--title:#3d2430;--ink:#b23a63;--muted:#6b6570;--today:#256aa5;--rec:#2f6b5f;--tm:#eaf4fd;--tmd:#8cc4ee;--ta:#fff0e3;--tad:#f5b98a;--surface:#fff;--surface2:#fdeef3;--line:#f2d9e1;--bg:#fff9fb;--gold:#fff0bf;--gold-fg:#6a5212}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--title);font-family:'Assistant',system-ui,sans-serif;font-size:15px;line-height:1.5}
+.intro{background:var(--surface2);padding:12px 16px 4px}.top{position:sticky;top:0;z-index:5;background:var(--surface2);border-bottom:1px solid var(--line);padding:8px 16px 10px}
+.intro h1{font-family:'Playpen Sans Hebrew',sans-serif;font-size:20px;margin:0 0 4px;color:var(--ink)}
+.intro p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.switch{display:flex;gap:8px}
+.switch button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 15px 'Assistant',sans-serif;cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--ink);color:#fff}
+main{max-width:640px;margin:0 auto;padding:8px 12px 80px}
+h2.dayh{font-family:'Playpen Sans Hebrew',sans-serif;font-size:18px;font-weight:600;margin:18px 4px 8px;color:var(--title)}
+.note{font-size:13px;color:var(--muted);margin:14px 4px}
+.list{display:flex;flex-direction:column;gap:8px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--today);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;line-height:1.2;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--title);white-space:nowrap}
+.tag.rec{color:var(--rec);border-color:#b9d9d1}
+.tag.one{color:var(--today);border-color:#bcd6ee}
+.tag.reg{color:var(--ink);border-color:#efc3d3}
+.tag.free{color:var(--rec);border-color:#b9d9d1}
+.tag.theme{background:var(--gold);border-color:#f0dc9a;color:var(--gold-fg);white-space:normal}
+.tag.cxl{background:#b23a63;color:#fff;border-color:#b23a63}
+.more{display:none;padding-top:10px;border-top:1px dashed var(--line);margin-top:10px}
+.open .more{display:block}
+.more p{margin:0 0 8px}
+.more .lbl{color:var(--muted);font-weight:600}
+.prim{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.sec{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);background:#fff;font-weight:700;text-decoration:none;font-size:14px;cursor:pointer;font-family:inherit}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.icons button,.icons a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:0;background:none;color:var(--title);font:600 12px 'Assistant',sans-serif;text-decoration:none;cursor:pointer;border-radius:10px}
+.icons svg{width:20px;height:20px}
+.icons button:hover,.icons a:hover{background:var(--surface2)}
+.cxlcard .nm{text-decoration:line-through}
+/* ---------- A: time column ---------- */
+.A{display:grid;grid-template-columns:62px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.A .tm{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:12px 4px;font-weight:700;font-variant-numeric:tabular-nums;font-size:16px;line-height:1.15;background:var(--tm);border-inline-end:1px solid var(--tmd)}
+.A.aft .tm{background:var(--ta);border-color:var(--tad)}
+.A .tm small{font-size:12px;font-weight:600;color:var(--muted)}
+.A .bd{padding:10px 12px}
+.A .hd{display:block;width:100%;text-align:right;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.A .nm,.A .pl{display:block}.A .nm{font-size:16px;font-weight:700;line-height:1.35;color:var(--title);margin:0}
+.A .pl{color:var(--muted);font-size:14px;margin:2px 0 6px}
+.A .tags{display:flex;flex-wrap:wrap;gap:5px}
+.A .chev{float:left;margin:2px 0 0 0;color:var(--muted);transition:transform .15s}
+.A.open .chev{transform:rotate(180deg)}
+/* ---------- B: title first, meta line ---------- */
+.B{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;border-inline-start:6px solid var(--tmd)}
+.B.aft{border-inline-start-color:var(--tad)}
+.B .det{display:block;width:100%;text-align:right;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.B .nm{display:block;font-size:16px;font-weight:700;line-height:1.35;margin:0 0 3px;color:var(--title)}
+.B .meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--title);margin:0 0 6px}
+.B .meta>span{display:inline-flex;align-items:center;gap:4px}
+.B .meta b{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.B .meta svg{width:15px;height:15px;color:var(--muted);flex:none}
+.B .row{display:flex;gap:8px;align-items:center}
+.B .row .tags{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.B .row .prim{min-height:38px;padding:0 14px;font-size:14px;flex:none}
+.hidden{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="intro"><h1>דוגמאות לכרטיס פעילות</h1>
+  <p>אותן פעילויות של היום ומחר, בשני עיצובים. לחיצה על כרטיס פותחת את הפרטים. זה עמוד בדיקה בלבד, והכפתורים "אני מגיעה" ו"הייתי שם" כאן לא שומרים כלום.</p></div>
+<div class="top"><div class="switch" role="group" aria-label="בחירת דוגמה"><button type="button" data-v="A" aria-pressed="true">דוגמה א</button><button type="button" data-v="B" aria-pressed="false">דוגמה ב</button></div>
+</div>
+<main id="out"><p class="note">טוען את הפעילויות מהאתר…</p></main>
+<script>
+(function(){
+var DNF=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function pad(n){return String(n).padStart(2,'0');}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+var now=new Date(),T=iso(now),M=iso(new Date(now.getTime()+864e5));
+var I={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+kid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/></svg>',
+coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9h4a2 2 0 0 1 0 4H9v4M9 9v4"/></svg>',
+nav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+down:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function grab(t,l){var m=new RegExp(l+':\\s*([^\\n·]+)').exec(t);return m?m[1].trim():'';}
+function parse(a,date,recSet){
+  var c=a.cloneNode(true),nm=c.querySelector('.name').textContent;
+  var cxl=a.classList.contains('cxl');
+  [].forEach.call(c.querySelectorAll('.name,.cxlb'),function(x){x.remove();});
+  var links=[].map.call(c.querySelectorAll('a[href]'),function(x){return {h:x.getAttribute('href'),t:x.textContent.trim()};});
+  c.querySelectorAll('br').forEach(function(b){b.replaceWith('\n');});
+  var txt=c.textContent, lines=txt.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  var time=(a.querySelector('span[dir=ltr]')||{}).textContent||'';
+  var age=grab(txt,'גילאים');
+  if(!age){var f=lines[0]||'';var parts=f.split('·').map(function(s){return s.trim();}).filter(function(s){return s&&!/^שעה/.test(s);});age=parts[0]||'';}
+  var price=grab(txt,'מחיר');
+  var theme=grab(txt,'היום');
+  var desc=lines.filter(function(l){return !/^(שעה|מיקום|הרשמה|פרטים והרשמה|לפרטים|היום):/.test(l)&&l.indexOf('שעה:')<0;});
+  var regLine=(lines.filter(function(l){return /^(הרשמה|פרטים והרשמה|לפרטים)/.test(l);})[0]||'');
+  var web=links.filter(function(l){return /^https?:/.test(l.h)&&!/wa\.me\//.test(l.h);})[0];
+  var tel=links.filter(function(l){return /^tel:|wa\.me\//.test(l.h);})[0];
+  var regBody=regLine.replace(/^[^:]*:\s*/,'');var needReg=(/מראש/.test(regBody)||/הרשמה/.test(web?web.t:''))&&!/בקופה|ללא הרשמה/.test(regBody);
+  var place=a.getAttribute('data-place')||grab(txt,'מיקום');
+  var wd=new Date(date+'T12:00').getDay();
+  return {nm:nm,time:time,age:age,price:price,free:a.getAttribute('data-free')==='1',theme:theme,desc:desc.filter(function(l){return l!==lines[0]||!/·/.test(l);}).filter(function(l){return !/^מיקום:/.test(l);}),
+    full:grab(txt,'מיקום'),place:place,web:web,tel:tel,needReg:needReg,rec:recSet[nm+'|'+wd]?'כל יום '+DNF[wd]:'',aft:a.getAttribute('data-time')==='a',cxl:cxl};
+}
+function tags(p){
+  var t='';
+  if(p.cxl)t+='<span class="tag cxl">בוטל היום</span>';
+  t+=p.rec?'<span class="tag rec">🔁 '+esc(p.rec)+'</span>':'<span class="tag one">חד-פעמי</span>';
+  if(p.needReg)t+='<span class="tag reg">צריך להירשם</span>';
+  return t;
+}
+function details(p,showPrim){
+  var h='<div class="more">';
+  if(p.theme)h+='<p><span class="tag theme">היום: '+esc(p.theme)+'</span></p>';
+  p.desc.forEach(function(l){if(!/^מחיר/.test(l))h+='<p>'+esc(l)+'</p>';});
+  if(p.full)h+='<p><span class="lbl">מיקום:</span> '+esc(p.full)+'</p>';
+  if(p.price)h+='<p><span class="lbl">מחיר:</span> '+esc(p.price)+'</p>';
+  h+='<div class="acts">';
+  if(showPrim&&p.web)h+='<a class="prim" href="'+esc(p.web.h)+'" target="_blank" rel="noopener">'+(p.needReg?'להרשמה':'לפרטים')+'</a>';
+  if(p.tel)h+='<a class="sec" href="'+esc(p.tel.h)+'">'+esc(p.tel.t)+'</a>';
+  h+='<button type="button" class="sec">אני מגיעה!</button></div>';
+  h+='<div class="icons"><button type="button">'+I.nav+'ניווט</button><button type="button">'+I.cal+'ליומן</button><button type="button">'+I.share+'שיתוף</button><button type="button">'+I.star+'הייתי שם</button></div>';
+  return h+'</div>';
+}
+function cardA(p){
+  var t=p.time.split(/[–-]/);
+  return '<article class="A'+(p.aft?' aft':'')+(p.cxl?' cxlcard':'')+'"><div class="tm">'+esc(t[0]||'')+(t[1]?'<small>עד '+esc(t[1])+'</small>':'')+'</div><div class="bd">'
+   +'<button type="button" class="hd" aria-expanded="false"><span class="chev" aria-hidden="true">'+I.down+'</span><span class="nm">'+esc(p.nm)+'</span>'
+   +'<span class="pl">📍 '+esc(p.place)+'</span><span class="tags">'+(p.age?'<span class="tag">👶 '+esc(p.age)+'</span>':'')+'<span class="tag'+(p.free?' free':'')+'">'+(p.free?'חינם':esc(priceTxt(p.price)))+'</span>'+tags(p)+'</span></button>'
+   +details(p,true)+'</div></article>';
+}
+function priceTxt(s){var v=shortPrice(s);return /^\d+$/.test(v)?v+' ₪':v;}
+function shortPrice(s){s=s||'';var m=/(\d+)\s*₪|₪\s*(\d+)/.exec(s);return m?(m[1]||m[2]):s.slice(0,14);}
+function cardB(p){
+  var cta=p.web?'<a class="prim" href="'+esc(p.web.h)+'" target="_blank" rel="noopener">'+(p.needReg?'להרשמה':'לפרטים')+'</a>':(p.tel?'<a class="prim" href="'+esc(p.tel.h)+'">התקשרות</a>':'');
+  return '<article class="B'+(p.aft?' aft':'')+(p.cxl?' cxlcard':'')+'"><button type="button" class="det" aria-expanded="false"><span class="nm">'+esc(p.nm)+'</span>'
+   +'<span class="meta"><span>'+I.clock+'<b dir="ltr">'+esc(p.time)+'</b></span><span>'+I.pin+esc(p.place)+'</span>'+(p.age?'<span>'+I.kid+esc(p.age)+'</span>':'')+'<span>'+I.coin+(p.free?'חינם':esc(priceTxt(p.price)))+'</span></span></button>'
+   +'<div class="row"><span class="tags">'+tags(p)+(p.theme?'<span class="tag theme">היום: '+esc(p.theme)+'</span>':'')+'</span>'+cta+'</div>'
+   +details(Object.assign({},p,{theme:''}),false)+'</article>';
+}
+var data=[],V='A';
+function render(){
+  var o=document.getElementById('out'),h='';
+  data.forEach(function(d){h+='<h2 class="dayh">'+esc(d.title)+'</h2><div class="list">'+d.items.map(V==='A'?cardA:cardB).join('')+'</div>';});
+  o.innerHTML=h||'<p class="note">לא נמצאו פעילויות להיום ולמחר.</p>';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.hd,.det');if(!b)return;
+  var c=b.closest('article');var op=!c.classList.contains('open');c.classList.toggle('open',op);b.setAttribute('aria-expanded',op?'true':'false');
+  if(b.classList.contains('det'))b.textContent=op?'פחות פרטים':'עוד פרטים';
+});
+document.querySelectorAll('.switch button').forEach(function(b){b.addEventListener('click',function(){V=b.dataset.v;document.querySelectorAll('.switch button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});render();});});
+fetch('/').then(function(r){return r.text();}).then(function(t){
+  var doc=new DOMParser().parseFromString(t,'text/html');
+  var rec={},cnt={};
+  doc.querySelectorAll('section.day').forEach(function(s){var wd=new Date(s.dataset.date+'T12:00').getDay();s.querySelectorAll('article.act .name').forEach(function(n){var k=n.textContent+'|'+wd;cnt[k]=(cnt[k]||0)+1;if(cnt[k]>1)rec[k]=1;});});
+  [[T,'היום'],[M,'מחר']].forEach(function(x){
+    var s=doc.querySelector('section.day[data-date="'+x[0]+'"]');if(!s)return;
+    var items=[].map.call(s.querySelectorAll('article.act'),function(a){return parse(a,x[0],rec);});
+    items.sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99');});
+    var d=new Date(x[0]+'T12:00');
+    data.push({title:x[1]+', יום '+DNF[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1),items:items});
+  });
+  render();
+}).catch(function(){document.getElementById('out').innerHTML='<p class="note">לא הצלחתי לטעון את הפעילויות.</p>';});
+})();
+</script>
+</body></html>
