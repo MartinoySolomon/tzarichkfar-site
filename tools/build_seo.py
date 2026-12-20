@@ -6,6 +6,37 @@ import re, json, html
 
 ROOT = '.'
 SITE = 'https://tzarichkfar.com'
+
+# ---------- move fully past months out of the main page ----------
+# A month view whose month is over is cut from index.html and kept in
+# archive/<yyyy-mm>.html (not served), so the main page carries only the
+# current and future months. The page's JS reads the months from data-ym.
+import os, datetime as _dt
+def _archive_past_months():
+    p = f'{ROOT}/index.html'
+    s = open(p, encoding='utf-8').read()
+    cur = _dt.date.today().strftime('%Y-%m')
+    moved = []
+    for m in list(re.finditer(r'<div class="view" id="v-([a-z]+)" data-ym="(\d{4}-\d{2})">', s)):
+        if m.group(2) >= cur:
+            continue
+        i = s.find(m.group(0))
+        depth = 0
+        for t in re.finditer(r'<(/?)div\b[^>]*>', s[i:]):
+            depth += -1 if t.group(1) else 1
+            if depth == 0:
+                end = i + t.end()
+                break
+        block = s[i:end]
+        os.makedirs(f'{ROOT}/archive', exist_ok=True)
+        open(f'{ROOT}/archive/{m.group(2)}.html', 'w', encoding='utf-8').write(block + '\n')
+        s = s[:i] + s[end:].lstrip('\n')
+        moved.append(m.group(2))
+    if moved:
+        open(p, 'w', encoding='utf-8').write(s)
+        print('archived months', moved)
+_archive_past_months()
+
 idx = open(f'{ROOT}/index.html', encoding='utf-8').read()
 about = open(f'{ROOT}/about.html', encoding='utf-8').read()
 
@@ -83,7 +114,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 <p style="margin-top:24px">המידע נאסף ממקורות ציבוריים וממארגני הפעילויות, ועשוי להשתנות. לפני שמגיעים כדאי לוודא שעות ומחירים מול המקום. משהו לא מדויק? <a href="/#join">כתבי לנו</a>.</p>
 <a class="cta" href="/">ללוח הפעילויות היומי</a>
 <p style="margin-top:20px"><b>עוד באתר:</b> <a href="/gimboree-nahariya">ג׳ימבורי</a> · <a href="/cafes-nahariya">בתי קפה עם מדשאה</a> · <a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a> · <a href="/kids-shows-nahariya">הצגות ילדים</a> · <a href="/rainy-day-nahariya">יום גשום</a></p>
-<footer><a href="/">לעמוד הראשי</a> · <a href="/about">אודות</a> · <a href="/#legal">כללי הקהילה, מדיניות פרטיות ותנאי שימוש</a></footer>
+<footer><a href="/">לעמוד הראשי</a> · <a href="/about">אודות</a> · <a href="/legal">כללי הקהילה, מדיניות פרטיות ותנאי שימוש</a></footer>
 </main>
 {bnav}
 </body></html>

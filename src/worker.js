@@ -109,6 +109,19 @@ async function api(request, env) {
     for (const r of rows.results) total += r.n;
     return json({ total, days: rows.results });
   }
+  // Click counts on activity cards (register / phone / navigate / share / calendar):
+  // one anonymous daily counter per action type, no user id and no activity name.
+  if (url.pathname === '/api/ev') {
+    if (request.method !== 'POST') return json({ error: 'method' }, 405);
+    const o = request.headers.get('origin');
+    if (o && o !== url.origin) return json({ error: 'origin' }, 403);
+    const b = await body(request);
+    const t = b && b.t;
+    if (!['reg', 'tel', 'nav', 'share', 'cal'].includes(t)) return json({ error: 'bad' }, 400);
+    const day = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+    await env.DB.prepare('INSERT INTO hits (day, tag, n) VALUES (?, ?, 1) ON CONFLICT(day, tag) DO UPDATE SET n = n + 1').bind(day, 'ev-' + t).run();
+    return json({ ok: true });
+  }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const origin = request.headers.get('origin');
   if (origin && origin !== url.origin) return json({ error: 'origin' }, 403);
