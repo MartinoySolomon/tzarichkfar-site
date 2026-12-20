@@ -97,7 +97,7 @@ PC_CSS = (ICONS +
  '.pc a.cprim{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--prim-fg);font-weight:700;text-decoration:none}'
  '.pc a.ctel{color:var(--title);font-weight:700;text-decoration:none}'
  '.pc .ctools{display:flex;gap:4px;margin-top:10px;padding:4px 0;border-top:1px solid var(--div)}'
- '.pc .ctools a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--fg);font-weight:600;font-size:.86rem;text-decoration:none;border-radius:10px}'
+ '.pc .ctools a.wa{color:#1a7f4b}:root[data-theme="dark"] .pc .ctools a.wa{color:#6fd39b}.pc .ctools a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--fg);font-weight:600;font-size:.86rem;text-decoration:none;border-radius:10px}'
 )
 style = style.replace('</style>', PC_CSS + '</style>')
 
@@ -130,12 +130,18 @@ def price_sum(s):
     return ('מ-' if len(set(n)) > 1 else '') + f'{min(n)} ₪'
 
 
-def nav_tools(addr):
-    if not addr:
-        return ''
-    q = urllib.parse.quote(addr)
-    return (f'<div class="ctools"><a href="https://waze.com/ul?q={q}&navigate=yes" rel="noopener">ניווט ב-Waze</a>'
-            f'<a href="https://www.google.com/maps/search/?api=1&query={q}" rel="noopener">Google Maps</a></div>')
+PAGE_URL = SITE + '/'
+
+
+def nav_tools(addr, share=''):
+    out = ''
+    if addr:
+        q = urllib.parse.quote(addr)
+        out += (f'<a href="https://waze.com/ul?q={q}&navigate=yes" rel="noopener">ניווט ב-Waze</a>'
+                f'<a href="https://www.google.com/maps/search/?api=1&query={q}" rel="noopener">Google Maps</a>')
+    if share:
+        out += f'<a class="wa" href="https://wa.me/?text={urllib.parse.quote(share + chr(10) + chr(10) + PAGE_URL)}" rel="noopener">שיתוף בוואטסאפ</a>'
+    return f'<div class="ctools">{out}</div>' if out else ''
 
 
 def place_card(raw, kind_override=None):
@@ -174,11 +180,14 @@ def place_card(raw, kind_override=None):
     free = price_sum(entry) == 'חינם'
     meta = (f'<span class="ip">{esc(where)}</span>' if where else '') + (f'<span class="ik">{esc(kind)}</span>' if kind else '') \
         + (f'<span class="ic{" fr" if free else ""}">{esc(price_sum(entry))}</span>' if entry else '')
+    sh = [f'*{name}*'] + ([f'📍 {addr}'] if addr else []) + ([f'💰 כניסה: {entry}'] if entry else [])
+    hl = [f'{text(d)} {text(h)}' for d, h in hrs]
+    sh += ([f'🕘 {hl[0]}'] if len(hl) == 1 else ['🕘 שעות פתיחה:'] + ['   ' + x for x in hl] if hl else [])
     return (f'<details class="pc pl st-unk"><summary><div class="ctm"><b>שעות</b></div><div class="cbd"><h3>{esc(name)}</h3>'
-            f'<p class="cmeta">{meta}</p></div></summary><div class="cmore">{det}{nav_tools(addr)}</div></details>')
+            f'<p class="cmeta">{meta}</p></div></summary><div class="cmore">{det}{nav_tools(addr, chr(10).join(sh))}</div></details>')
 
 
-def act_card(name, time, age='', place='', price='', link='', flag='', city=''):
+def act_card(name, time, age='', place='', price='', link='', flag='', city='', when=''):
     tp = re.split(r'\s*[–-]\s*', time.strip()) if time else []
     pm = re.match(r'(\d{1,2}):', time or '')
     pm = ' pm' if pm and int(pm.group(1)) >= 12 else ''
@@ -189,7 +198,8 @@ def act_card(name, time, age='', place='', price='', link='', flag='', city=''):
     det = ''.join(f'<p><span class="lbl">{k}:</span> ' + (f'<bdi dir="ltr">{esc(v)}</bdi>' if k == 'שעה' else esc(v)) + '</p>' for k, v in [('שעה', time), ('גילאים', age), ('מקום', place), ('מחיר', price)] if v)
     if link:
         det += f'<div class="creg"><a class="cprim" href="{esc(link)}" rel="noopener">לפרטים והרשמה</a></div>'
-    det += nav_tools(place)
+    sh = [f'*{name}*', '🗓 ' + ' '.join(x for x in [when or flag, time] if x)] + [f'{e} {v}' for e, v in [('📍', place), ('👶', age), ('💰', price)] if v] + ([f'לפרטים והרשמה: {link}'] if link else [])
+    det += nav_tools(place, chr(10).join(sh))
     cattr = f' data-city="{esc(city)}"' if city else ''
     return (f'<details class="pc ev{pm}"{cattr}><summary><div class="ctm">{tcol}</div><div class="cbd"><h3>{esc(name)}</h3>'
             f'<p class="cmeta">{meta}</p>' + (f'<p class="cflags"><span class="cf">{esc(flag)}</span></p>' if flag else '')
@@ -261,6 +271,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 
 
 # ---------- gimboree page ----------
+PAGE_URL = f'{SITE}/gimboree-nahariya'
 gyms = [parse(c) for c in cards_from('v-play', 'v-cafes')]
 
 
@@ -315,6 +326,7 @@ def raw_card(c):
     c = re.sub(r'<div class="c-name">(.*?)</div>', r'<h3>\1</h3>', c, count=1)
     return c.replace('class="hrs"', '')
 
+PAGE_URL = f'{SITE}/cafes-nahariya'
 cafes_raw = cards_from('v-cafes', 'v-kfar')
 cafes = []
 for c in cafes_raw:
@@ -378,6 +390,7 @@ for m in re.finditer(r'data-date="(\d{4}-\d{2}-\d{2})"', idx):
         price = grab(r'מחיר: (.*?)(?:<br|$)').split(' · ')[0][:60]
         acts.append(dict(date=d, wd=(datetime.date.fromisoformat(d).weekday() + 1) % 7, amin=amin, name=name,
                          time=text(t.group(1)) if t else '', age=age, place=place, price=price))
+PAGE_URL = f'{SITE}/baby-activities-nahariya'
 today = datetime.date.today().isoformat()
 window = [a for a in acts if a['date'] >= today]
 count = {}
@@ -419,6 +432,7 @@ print('baby-activities-nahariya.html', sum(len(v) for v in weekly.values()), 'we
 
 
 # ---------- hanukkah page ----------
+PAGE_URL = f'{SITE}/hanukkah-nahariya'
 HSTART, HEND = '2026-12-01', '2026-12-13'
 CITIES = ['נהריה', 'עכו', 'שלומי', 'מעלות-תרשיחא', 'כפר ורדים', 'מעלות', 'מעלה יוסף']
 shows = []
@@ -465,7 +479,7 @@ for sh in shows:
             body += '</div></section>'
         cur = sh['date']
         body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
-    body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'])
+    body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'], when=hdate(sh['date']))
     st = re.match(r'(\d{1,2}):(\d{2})', sh['time'])
     ev = {"@type": "Event", "name": sh['name'], "startDate": sh['date'] + (f"T{int(st.group(1)):02d}:{st.group(2)}:00+02:00" if st else ''),
           "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
@@ -549,7 +563,7 @@ def event_cards(evs, fallback_url):
                 body += '</div></section>'
             cur = sh['date']
             body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
-        body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'])
+        body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'], when=hdate(sh['date']))
         st = re.match(r'(\d{1,2}):(\d{2})', sh['time'])
         ev = {"@type": "Event", "name": sh['name'], "startDate": sh['date'] + (f"T{int(st.group(1)):02d}:{st.group(2)}:00+02:00" if st else ''),
               "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
@@ -581,6 +595,7 @@ def is_show(name, place):
     if any(x in name for x in SCHOOL_AGE):
         return False
     return bool(re.search(r'הצג|מופע|תיאטרון|מחזמר', name) or re.search(r'היכל התרבות|היכל התיאטרון', place))
+PAGE_URL = f'{SITE}/kids-shows-nahariya'
 shows2 = upcoming(is_show, TODAY, HORIZON)
 sbody, sitems = event_cards(shows2, f'{SITE}/kids-shows-nahariya')
 sbody = '<h2>הצגות ילדים לפי תאריכים</h2>' + city_filter(shows2) + sbody + FILTER_JS
@@ -603,6 +618,7 @@ open(f'{ROOT}/kids-shows-nahariya.html', 'w', encoding='utf-8').write(page(
 print('kids-shows-nahariya.html', len(shows2), 'shows')
 
 # ---------- rainy day page ----------
+PAGE_URL = f'{SITE}/rainy-day-nahariya'
 rbody = '<h2>ג׳ימבורי ומשחקיות מקורות</h2><p>כל המקומות האלה מקורים, ורובם מתאימים גם לתינוקות. שעות ומחירים מעודכנים באתר:</p>'
 by_city2 = {}
 for g in gyms:
