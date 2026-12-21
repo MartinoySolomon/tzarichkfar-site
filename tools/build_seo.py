@@ -37,6 +37,46 @@ def _archive_past_months():
         print('archived months', moved)
 _archive_past_months()
 
+
+# ---------- "חדש" tag: when each activity name first appeared ----------
+# tools/first_seen.json maps an activity name to the day it first showed up
+# in index.html. A name not in the file yet gets today's date. Each card
+# carries it as data-added; the page shows "חדש" for a week after that.
+import subprocess
+def _stamp_added():
+    p = f'{ROOT}/index.html'
+    fp = f'{ROOT}/tools/first_seen.json'
+    s = open(p, encoding='utf-8').read()
+    names_now = set(re.findall(r'<span class="name">([^<]*)</span>', s))
+    seen = json.load(open(fp, encoding='utf-8')) if os.path.exists(fp) else None
+    if seen is None:  # one-time backfill from git history
+        seen = {}
+        try:
+            log = subprocess.run(['git', 'log', '--reverse', '--format=%H %as', '--', 'index.html'], cwd=ROOT, capture_output=True, text=True).stdout.split('\n')
+            for ln in log:
+                if not ln.strip():
+                    continue
+                sha, day = ln.split()
+                body = subprocess.run(['git', 'show', f'{sha}:index.html'], cwd=ROOT, capture_output=True, text=True).stdout
+                for n in set(re.findall(r'<span class="name">([^<]*)</span>', body)):
+                    seen.setdefault(n, day)
+        except Exception as e:
+            print('first_seen backfill failed', e)
+    today = _dt.date.today().isoformat()
+    for n in names_now:
+        seen.setdefault(n, today)
+    json.dump(dict(sorted(seen.items())), open(fp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+
+    def fix(m):
+        tag, name = m.group(1), m.group(2)
+        day = seen.get(name, today)
+        tag = re.sub(r' data-added="[^"]*"', '', tag)
+        return tag[:-1] + f' data-added="{day}">' + f'<span class="name">{name}</span>'
+    s2 = re.sub(r'(<article class="act[^"]*"[^>]*>)<span class="name">([^<]*)</span>', fix, s)
+    if s2 != s:
+        open(p, 'w', encoding='utf-8').write(s2)
+_stamp_added()
+
 idx = open(f'{ROOT}/index.html', encoding='utf-8').read()
 about = open(f'{ROOT}/about.html', encoding='utf-8').read()
 
