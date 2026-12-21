@@ -294,7 +294,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:title" content="{html.escape(h1)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og-image.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png"><link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="preload" href="/fonts/assistant-var.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="/fonts/playpen-hebrew-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/assistant-var.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/playpen-hebrew-var.woff2" as="font" type="font/woff2" crossorigin>
 {lds}
 {style}
 {theme}
@@ -713,6 +713,57 @@ def _norm(m):
 _s = re.sub(r'<section class="day[^"]*".*?</section>', _norm, _s, flags=re.S)
 _today = datetime.date.today().strftime('%d/%m/%Y')
 _s2 = re.sub(r'<p class="upd">עודכן לאחרונה: [^<]*</p>', f'<p class="upd">עודכן לאחרונה: {_today}</p>', _s, count=1)
+# ---------- Event structured data for the next 7 days (homepage) ----------
+_LOCS = ['מעלות-תרשיחא', 'כפר ורדים', 'קרית ביאליק', 'קרית מוצקין', 'קרית אתא', 'קרית ים', 'קריית ביאליק', 'קריית מוצקין', 'קריית אתא', 'קריית ים', 'גרנות הגליל', 'קיבוץ לוחמי הגטאות', 'לוחמי הגטאות', 'אבן מנחם', 'מושב בצת', 'בצת', 'מצובה', 'מעונה', 'גיתה', 'שלומי', 'עכו', 'נהריה', 'מעלות', 'כברי', 'עברון', 'שבי ציון', 'רגבה', 'אכזיב']
+def _events_ld(src):
+    t0 = datetime.date.today(); t1 = t0 + datetime.timedelta(days=7)
+    out = []
+    for m in re.finditer(r'<section class="day[^"]*" id="(d[\d-]+)" data-date="(\d{4}-\d{2}-\d{2})".*?</section>', src, re.S):
+        d = m.group(2)
+        if not (t0.isoformat() <= d <= t1.isoformat()):
+            continue
+        for attrs, inner in re.findall(r'<article class="act"([^>]*)>(.*?)</article>', m.group(0), re.S):
+            if 'בוטל' in inner:
+                continue
+            nm = re.search(r'<span class="name">(.*?)</span>', inner)
+            tm = re.search(r'שעה: <span dir="ltr">(\d{1,2}):(\d{2})(?:[–-](\d{1,2}):(\d{2}))?', inner)
+            if not nm or not tm:
+                continue
+            pl = re.search(r'data-place="([^"]*)"', attrs)
+            place = html.unescape(pl.group(1)) if pl else ''
+            addr = re.search(r'מיקום: (.*?)(?: · מחיר|<br)', inner, re.S)
+            addr = text(addr.group(1)) if addr else place
+            city = next((c for c in _LOCS if c in place + ' ' + addr), '')
+            city = {'מעלות': 'מעלות-תרשיחא', 'קיבוץ לוחמי הגטאות': 'לוחמי הגטאות', 'מושב בצת': 'בצת'}.get(city, city)
+            ev = {"@type": "Event", "name": text(nm.group(1)),
+                  "startDate": f"{d}T{int(tm.group(1)):02d}:{tm.group(2)}:00+02:00",
+                  "eventStatus": "https://schema.org/EventScheduled",
+                  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                  "location": {"@type": "Place", "name": place or addr,
+                               "address": dict({"@type": "PostalAddress", "streetAddress": addr, "addressCountry": "IL"}, **({"addressLocality": city} if city else {}))},
+                  "url": f"{SITE}/#{m.group(1)}"}
+            if tm.group(3):
+                ev["endDate"] = f"{d}T{int(tm.group(3)):02d}:{tm.group(4)}:00+02:00"
+            pr = re.search(r'מחיר: (.*?)(?:<br|$)', inner, re.S)
+            prt = text(pr.group(1)) if pr else ''
+            num = re.search(r'(\d+)\s*₪', prt)
+            link = re.search(r'הרשמה:.*?<a href="(https?://[^"]+)"', inner, re.S)
+            if 'data-free="1"' in attrs or re.match(r'\s*(ללא עלות|חינם|כניסה חופשית)', prt):
+                ev["isAccessibleForFree"] = True
+                ev["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "ILS"}
+            elif num:
+                ev["offers"] = {"@type": "Offer", "price": num.group(1), "priceCurrency": "ILS"}
+            if link and "offers" in ev:
+                ev["offers"]["url"] = html.unescape(link.group(1))
+            out.append(ev)
+    return out
+_evs = _events_ld(_s2)
+_ld = '<script type="application/ld+json" id="evld">' + json.dumps({"@context": "https://schema.org", "@graph": _evs}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
+if 'id="evld"' in _s2:
+    _s2 = re.sub(r'<script type="application/ld\+json" id="evld">.*?</script>', lambda m: _ld, _s2, count=1, flags=re.S)
+else:
+    _s2 = _s2.replace('</head>', _ld + '\n</head>', 1)
+print('index.html events ld', len(_evs))
 open(_idx, 'w', encoding='utf-8').write(_s2)
 print('index.html updated date', _today)
 
@@ -735,3 +786,40 @@ for view, nxt in [('v-play', 'v-cafes'), ('v-cafes', 'v-kfar')]:
 _body = sorted(l for l in _lines[2:] if l[:1].isdigit()) + [l for l in _lines[2:] if not l[:1].isdigit()]
 open(f'{ROOT}/activities.txt', 'w', encoding='utf-8').write('\n'.join(_lines[:2] + _body) + '\n')
 print('activities.txt', len(_lines) - 2, 'lines')
+
+
+# ---------- sitemap.xml: lastmod only when a page really changed; Hanukkah page only in season ----------
+import hashlib
+_HANUKKAH = [('2026-12-04', '2026-12-12'), ('2027-12-24', '2028-01-01'), ('2028-12-12', '2028-12-20'), ('2029-12-01', '2029-12-09')]
+def _in_season(today):
+    for a, b in _HANUKKAH:
+        a = datetime.date.fromisoformat(a) - datetime.timedelta(days=45)
+        b = datetime.date.fromisoformat(b) + datetime.timedelta(days=1)
+        if a <= today <= b:
+            return True
+    return False
+_pages = [('', 'index.html'), ('about', 'about.html'), ('legal', 'legal.html'), ('gimboree-nahariya', 'gimboree-nahariya.html'),
+          ('cafes-nahariya', 'cafes-nahariya.html'), ('baby-activities-nahariya', 'baby-activities-nahariya.html'),
+          ('kids-shows-nahariya', 'kids-shows-nahariya.html'), ('rainy-day-nahariya', 'rainy-day-nahariya.html'),
+          ('hanukkah-nahariya', 'hanukkah-nahariya.html')]
+_stf = f'{ROOT}/tools/sitemap_state.json'
+try:
+    _st = json.load(open(_stf, encoding='utf-8'))
+except Exception:
+    _st = {}
+_td = datetime.date.today()
+_urls = []
+for slug, fn in _pages:
+    if slug == 'hanukkah-nahariya' and not _in_season(_td):
+        continue
+    body = open(f'{ROOT}/{fn}', encoding='utf-8').read()
+    body = re.sub(r'עודכן לאחרונה: [^<]*', '', body)
+    h = hashlib.sha256(body.encode()).hexdigest()[:16]
+    prev = _st.get(slug, {})
+    if prev.get('h') != h:
+        prev = {'h': h, 'd': _td.isoformat()}
+    _st[slug] = prev
+    _urls.append(f'<url><loc>{SITE}/{slug}</loc><lastmod>{prev["d"]}</lastmod></url>')
+json.dump(_st, open(_stf, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+open(f'{ROOT}/sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(_urls) + '</urlset>\n')
+print('sitemap.xml', len(_urls), 'urls')
