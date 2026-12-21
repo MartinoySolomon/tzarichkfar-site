@@ -1508,8 +1508,12 @@ body:has(.newsbar:not([hidden])) .totop,body:has(.newsbar:not([hidden])) .sharef
     g.querySelectorAll('.chip').forEach(function(x){var on=x.dataset.v===''?a.length===0:a.indexOf(x.dataset.v)>-1;x.setAttribute('aria-pressed',on?'true':'false');});
     render();
   });});
-  (function(){var c={};document.querySelectorAll('section.day article.act[data-place]').forEach(function(x){var p=x.getAttribute('data-place'),s=x.closest('section.day');if(!p||!s||s.dataset.date<TODAY)return;c[p]=(c[p]||0)+1;});
-    var sel=$('place');Object.keys(c).sort(function(a,b){return a.localeCompare(b,'he');}).forEach(function(p){var o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o);});})();
+  (function(){var c={},cy={};document.querySelectorAll('section.day article.act[data-place]').forEach(function(x){var p=x.getAttribute('data-place'),s=x.closest('section.day');if(!p||!s||s.dataset.date<TODAY)return;c[p]=(c[p]||0)+1;if(!cy[p])cy[p]=x.dataset.city||'אחר';});
+    // grouped by city, in the order of the city chips, places A–Z inside
+    var order=[].map.call(document.querySelectorAll('.grp[data-f="city"] .chip[data-v]'),function(b){return b.dataset.v;}).filter(Boolean),by={};
+    Object.keys(c).forEach(function(p){(by[cy[p]]=by[cy[p]]||[]).push(p);});
+    var sel=$('place');order.concat(Object.keys(by).filter(function(k){return order.indexOf(k)<0;})).forEach(function(city){var l=by[city];if(!l)return;
+      var g=document.createElement('optgroup');g.label=city;l.sort(function(a,b){return a.localeCompare(b,'he');}).forEach(function(p){var o=document.createElement('option');o.value=p;o.textContent=p;g.appendChild(o);});sel.appendChild(g);});})();
   $('place').addEventListener('change',function(){st.place=this.value;render();});
   var qT=null;$('q').addEventListener('input',function(){var v=norm(this.value);clearTimeout(qT);qT=setTimeout(function(){if(v===st.q)return;st.q=v;render();},250);});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();this.blur();}});
