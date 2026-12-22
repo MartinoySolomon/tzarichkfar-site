@@ -307,7 +307,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 {faq_html}
 <p style="margin-top:24px">המידע נאסף ממקורות ציבוריים וממארגני הפעילויות, ועשוי להשתנות. לפני שמגיעים כדאי לוודא שעות ומחירים מול המקום. משהו לא מדויק? <a href="/#join">כתבי לנו</a>.</p>
 <a class="cta" href="/">ללוח הפעילויות היומי</a>
-<p style="margin-top:20px"><b>עוד באתר:</b> <a href="/gimboree-nahariya">ג׳ימבורי</a> · <a href="/cafes-nahariya">בתי קפה עם מדשאה</a> · <a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a> · <a href="/kids-shows-nahariya">הצגות ילדים</a> · <a href="/rainy-day-nahariya">יום גשום</a></p>
+<p style="margin-top:20px"><b>עוד באתר:</b> <a href="/gimboree-nahariya">ג׳ימבורי</a> · <a href="/cafes-nahariya">בתי קפה עם מדשאה</a> · <a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a> · <a href="/kids-shows-nahariya">הצגות ילדים</a> · <a href="/rainy-day-nahariya">יום גשום</a> · <a href="/weekend-nahariya">מה עושים בסופ״ש</a></p>
 <footer><a href="/">לעמוד הראשי</a> · <a href="/about">אודות</a> · <a href="/legal">כללי הקהילה, מדיניות פרטיות ותנאי שימוש</a></footer>
 </main>
 {bnav}
@@ -968,7 +968,7 @@ def _in_season(today):
     return False
 _pages = [('', 'index.html'), ('about', 'about.html'), ('legal', 'legal.html'), ('gimboree-nahariya', 'gimboree-nahariya.html'),
           ('cafes-nahariya', 'cafes-nahariya.html'), ('baby-activities-nahariya', 'baby-activities-nahariya.html'),
-          ('kids-shows-nahariya', 'kids-shows-nahariya.html'), ('rainy-day-nahariya', 'rainy-day-nahariya.html'),
+          ('kids-shows-nahariya', 'kids-shows-nahariya.html'), ('rainy-day-nahariya', 'rainy-day-nahariya.html'), ('weekend-nahariya', 'weekend-nahariya.html'),
           ('hanukkah-nahariya', 'hanukkah-nahariya.html')]
 _stf = f'{ROOT}/tools/sitemap_state.json'
 try:

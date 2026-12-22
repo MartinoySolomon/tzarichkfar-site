@@ -1,6 +1,6 @@
 {
  "": {
-  "h": "c4b88d441edd8b7c",
+  "h": "56f1ae36f542c98a",
   "d": "2026-12-22"
  },
  "about": {
@@ -12,15 +12,15 @@
   "d": "2026-12-21"
  },
  "gimboree-nahariya": {
-  "h": "b6f1b43e54436c97",
-  "d": "2026-12-21"
+  "h": "5941e87797c5ebf4",
+  "d": "2026-12-22"
  },
  "cafes-nahariya": {
-  "h": "9334e5d686b1a3b5",
+  "h": "ace587cd68d9bc2d",
   "d": "2026-12-22"
  },
  "baby-activities-nahariya": {
-  "h": "8e41617d3aad59a3",
+  "h": "100205c8e5f342e8",
   "d": "2026-12-22"
  },
  "hanukkah-nahariya": {
@@ -28,11 +28,15 @@
   "d": "2026-11-19"
  },
  "kids-shows-nahariya": {
-  "h": "1cc77793caf539bc",
+  "h": "8a46241a47c79940",
   "d": "2026-12-22"
  },
  "rainy-day-nahariya": {
-  "h": "9820a87e3f67ba10",
+  "h": "b299bb7cfaf59538",
+  "d": "2026-12-22"
+ },
+ "weekend-nahariya": {
+  "h": "a4f9dcb3bddf1adc",
   "d": "2026-12-22"
  }
 }
