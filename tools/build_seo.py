@@ -312,7 +312,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 </main>
 {bnav}
 {PC_JS}
-</body></html>
+<script>(function(){{try{{var t=new Intl.DateTimeFormat('en-CA',{{timeZone:'Asia/Jerusalem'}}).format(new Date());}}catch(e){{var n=new Date();t=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);}}document.querySelectorAll('.hday[data-date]').forEach(function(s){{if(s.getAttribute('data-date')<t){{s.remove();}}}});}})();</script></body></html>
 '''
 
 
@@ -546,7 +546,7 @@ for sh in shows:
         if cur:
             body += '</div></section>'
         cur = sh['date']
-        body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
+        body += f'<section class="hday" data-date="{cur}"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
     body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'], when=hdate(sh['date']))
     st = re.match(r'(\d{1,2}):(\d{2})', sh['time'])
     ev = {"@type": "Event", "name": sh['name'], "startDate": sh['date'] + (f"T{int(st.group(1)):02d}:{st.group(2)}:00+02:00" if st else ''),
@@ -630,7 +630,7 @@ def event_cards(evs, fallback_url):
             if cur:
                 body += '</div></section>'
             cur = sh['date']
-            body += f'<section class="hday"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
+            body += f'<section class="hday" data-date="{cur}"><h3 class="hd">{hdate(cur)}</h3><div class="pcs">'
         body += act_card(sh['name'], sh['time'], sh['age'], sh['place'], sh['price'], sh['link'], city=sh['city'], when=hdate(sh['date']))
         st = re.match(r'(\d{1,2}):(\d{2})', sh['time'])
         ev = {"@type": "Event", "name": sh['name'], "startDate": sh['date'] + (f"T{int(st.group(1)):02d}:{st.group(2)}:00+02:00" if st else ''),
