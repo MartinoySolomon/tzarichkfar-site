@@ -782,8 +782,13 @@ def _events_ld(src):
                 ev["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "ILS"}
             elif num:
                 ev["offers"] = {"@type": "Offer", "price": num.group(1), "priceCurrency": "ILS"}
-            if link and "offers" in ev:
-                ev["offers"]["url"] = html.unescape(link.group(1))
+            if "offers" in ev:
+                ev["offers"]["url"] = html.unescape(link.group(1)) if link else ev["url"]
+                ev["offers"]["availability"] = "https://schema.org/InStock"
+            parts = [text(x) for x in re.split(r'<br\s*/?>', inner)]
+            body = [x for x in parts[1:] if x and not x.startswith(('מיקום:', 'הרשמה:'))]
+            age = re.search(r'שעה:.*?·\s*([^·<]+)', inner)
+            ev["description"] = (' '.join(body) or f"{ev['name']}{' – ' + text(age.group(1)) if age else ''}. {place or addr}")[:300]
             out.append(ev)
     return out
 _evs = _events_ld(_s2)
