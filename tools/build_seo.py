@@ -950,9 +950,9 @@ wintro = ('<p>מחפשות מה לעשות עם הקטנים בשישי או ב�
           '<button type="button" data-v="f" aria-pressed="false">שישי</button><button type="button" data-v="s" aria-pressed="false">שבת</button></div>')
 wbody = (f'<section class="wksec"><h2>בעלי חיים וקטיף</h2>{wk_sec["animals"]}</section>'
          f'<section class="wksec"><h2>טבע וים</h2>{wk_sec["nature"]}</section>'
+         f'<section class="wksec"><h2>שווה את הנסיעה</h2><p>קצת יותר רחוק, אבל שווה יציאה של חצי יום.</p>{wk_sec["far"]}</section>'
          f'<section class="wksec"><h2>בחינם</h2><p>פארקים, גנים ומסלולים בלי תשלום. רובם מתאימים לעגלה.</p>{wk_sec["free"]}</section>'
          f'<section class="wksec"><h2>בתי קפה עם מקום לילדים</h2><p>כאן בתי הקפה שפתוחים בשבת, ועוד כמה מקומות מיוחדים לשישי בבוקר. כל בתי הקפה, עם שעות לכל השבוע, ב<a href="/cafes-nahariya">עמוד בתי הקפה</a>.</p>{wk_sec["cafes"]}</section>'
-         f'<section class="wksec"><h2>שווה את הנסיעה</h2><p>קצת יותר רחוק, אבל שווה יציאה של חצי יום.</p>{wk_sec["far"]}</section>'
          '<h2>ואם יורד גשם?</h2><p>בקטיף של להתאהב בטבע התות גדל בחממות, אז אפשר לקטוף גם בגשם. עוד רעיונות מקורים ב<a href="/rainy-day-nahariya">עמוד היום הגשום</a>, '
          'ומה שקורה בסופ״ש הקרוב ב<a href="/">לוח הפעילויות</a>.</p>' + WK_JS)
 wfaq = [
