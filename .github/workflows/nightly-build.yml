@@ -1,0 +1,36 @@
+name: Nightly rebuild
+# Rebuilds the special pages, homepage event data and sitemap every night
+# (Israel time), so past days drop off even when nothing else changed.
+on:
+  schedule:
+    - cron: "10 22 * * *"   # 00:10 Israel (winter) / 01:10 (summer)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nightly-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Jerusalem
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python3 tools/build_seo.py
+          python3 tools/check.py
+      - name: Commit if changed
+        run: |
+          git config user.name "tzarichkfar-bot"
+          git config user.email "contact@tzarichkfar.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Nightly rebuild $(date +%F)"
+          git push
