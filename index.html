@@ -1337,6 +1337,19 @@ body:has(.newsbar:not([hidden])) .sharefab{bottom:calc(150px + env(safe-area-ins
 <button type="button" class="totop" id="totop" aria-label="חזרה למעלה" hidden>&uarr;</button>
 </div>
 <script>(function(){function k(a){var t=a.querySelector('span[dir="ltr"]');var m=t&&/(\d{1,2}):(\d{2})/.exec(t.textContent);return m?(+m[1])*60+(+m[2]):9999;}document.querySelectorAll('.day .acts').forEach(function(box){var as=[].slice.call(box.children).filter(function(e){return e.classList.contains('act');});as.map(function(a,i){return [k(a),i,a];}).sort(function(x,y){return x[0]-y[0]||x[1]-y[1];}).forEach(function(r){box.appendChild(r[2]);});});})();</script>
+<form id="newsin" class="newsin" novalidate hidden><b>רוצה לקבל את זה למייל?</b><p>כל חמישי בערב: מה עושים עם הקטנים בשבוע הקרוב.</p><div class="nir"><input id="nimail" type="email" inputmode="email" autocomplete="email" placeholder="המייל שלך" aria-label="המייל שלך"><button type="submit" id="nisend">להרשמה</button></div><label class="nic"><input type="checkbox" id="niok"><span>אני מאשרת לקבל עדכון שבועי. אפשר להסיר בכל עת.</span></label><p class="niout" id="niout" role="status"></p></form><style>.newsin{margin:16px 0;padding:14px 16px;border-radius:16px;background:#fde6ee;border:1px solid #f2c3d3;color:var(--ink)}.newsin[hidden]{display:none}.newsin b{display:block;font-size:1.05rem;color:var(--accent)}.newsin p{margin:2px 0 10px;font-size:.9rem}.newsin .nir{display:flex;gap:8px}.newsin .nir input{flex:1;min-width:0;height:44px;box-sizing:border-box;border:1px solid #c98ba3;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;text-align:right;background:var(--surface);color:var(--ink)}.newsin .nir input.bad{border:2px solid var(--accent)}.newsin button{height:44px;border:0;border-radius:12px;padding:0 18px;background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.newsin .nic{display:flex;gap:8px;align-items:center;font-size:.8rem;margin-top:8px;min-height:28px}.newsin .nic input{width:18px;height:18px;margin:0;flex:none}.newsin .nic.bad span{text-decoration:underline}.newsin .niout{margin:8px 0 0;font-weight:600}.newsin .niout:empty{display:none}:root[data-theme="dark"] .newsin{background:#38242e;border-color:#5d3a4a}</style><script>(function(){var f=document.getElementById('newsin');if(!f)return;
+var U='https://docs.google.com/forms/d/e/1FAIpQLSe8wSBTwXWTGMZV3YSJwj3jKWkAH1b5T0LgtssRqmtCdRGufQ/formResponse';
+var m=document.getElementById('nimail'),ok=document.getElementById('niok'),out=document.getElementById('niout'),btn=document.getElementById('nisend');
+f.addEventListener('submit',function(e){e.preventDefault();var v=m.value.trim(),valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+m.classList.toggle('bad',!valid);ok.parentNode.classList.toggle('bad',!ok.checked);
+if(!valid){out.textContent='כדאי לבדוק את כתובת המייל';m.focus();return;}if(!ok.checked){out.textContent='צריך לסמן את האישור כדי להירשם';return;}
+var body=new URLSearchParams();body.append('entry.290243264',v);body.append('entry.1560199033',(document.querySelector('#nok+span')||{}).textContent||f.querySelector('.nic span').textContent);
+try{fetch('/api/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v})}).catch(function(){});}catch(x){}
+btn.disabled=true;btn.textContent='שולחת…';out.textContent='';
+function post(){return fetch(U,{method:'POST',mode:'no-cors',body:body});}
+post().catch(function(){return new Promise(function(r){setTimeout(r,1200);}).then(post);}).then(function(){
+try{localStorage.setItem('news_subscribed','1');}catch(e){}f.dataset.done='1';f.innerHTML='<b>נרשמת 💜</b><p style="margin-bottom:0">העדכון הקרוב יגיע אלייך במייל ביום חמישי.</p>';var nb=document.getElementById('newsbar');if(nb)nb.hidden=true;
+}).catch(function(){btn.disabled=false;btn.textContent='להרשמה';out.textContent='לא הצלחנו לשלוח, אפשר לנסות שוב בעוד רגע';});});})();</script>
 <script>
 (function(){
   if(location.hash==='#legal'){location.replace('/legal');return;}
@@ -1407,6 +1420,10 @@ body:has(.newsbar:not([hidden])) .sharefab{bottom:calc(150px + env(safe-area-ins
       if(!hide)shown++;
     });
     view.querySelector('.noresult').hidden=!(active()&&!cal&&shown===0);
+    var nin=document.getElementById('newsin');
+    if(nin){var sub=false;try{sub=!!localStorage.getItem('news_subscribed');}catch(e){}
+      var vis=days.filter?days:[].slice.call(days);vis=vis.filter(function(d){return d.closest('.view')===view&&!d.hidden&&+d.dataset.n>0;});
+      if(cal||vis.length<4||(sub&&!nin.dataset.done))nin.hidden=true;else{if(vis[2].nextElementSibling!==nin)vis[2].after(nin);nin.hidden=false;}}
     $('t-'+v).textContent=shortDay(st.sel);
     renderGrid(v);
     $('sumtext').textContent=active()?('מוצגות '+total+' פעילויות ב-'+dayCount+' ימים'):'';
@@ -1867,7 +1884,7 @@ if(skip)return;
 function busy(){var a=document.getElementById('a2hsbg'),sb=document.getElementById('sharebg'),h1=document.getElementById('hint'),h2=document.getElementById('hint2');
 var a2=document.getElementById('a2card');return (a&&!a.hidden)||(sb&&!sb.hidden)||(location.hash||'')==='#news';}
 function close(){bar.hidden=true;try{localStorage.setItem(KD,String(Date.now()));}catch(e){}}
-function tryShow(){if(!bar.hidden)return;if(busy()){setTimeout(tryShow,2000);return;}bar.hidden=false;}
+function tryShow(){if(!bar.hidden)return;try{if(!force&&localStorage.getItem(KS))return;}catch(e){}if(busy()){setTimeout(tryShow,2000);return;}bar.hidden=false;}
 document.getElementById('newsbarx').addEventListener('click',close);
 (function(){var f=document.getElementById('nbf'),m=document.getElementById('nbmail'),ok=document.getElementById('nbok'),out=document.getElementById('nbout'),btn=document.getElementById('nbsend');
 var URL_='https://docs.google.com/forms/d/e/1FAIpQLSe8wSBTwXWTGMZV3YSJwj3jKWkAH1b5T0LgtssRqmtCdRGufQ/formResponse';
