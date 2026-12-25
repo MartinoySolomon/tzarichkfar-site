@@ -307,7 +307,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 {faq_html}
 <p style="margin-top:24px">המידע נאסף ממקורות ציבוריים וממארגני הפעילויות, ועשוי להשתנות. לפני שמגיעים כדאי לוודא שעות ומחירים מול המקום. משהו לא מדויק? <a href="/#join">כתבי לנו</a>.</p>
 <a class="cta" href="/">ללוח הפעילויות היומי</a>
-<p style="margin-top:20px"><b>עוד באתר:</b> <a href="/gimboree-nahariya">ג׳ימבורי</a> · <a href="/cafes-nahariya">בתי קפה עם מדשאה</a> · <a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a> · <a href="/kids-shows-nahariya">הצגות ילדים</a> · <a href="/rainy-day-nahariya">יום גשום</a> · <a href="/weekend-nahariya">מה עושים בסופ״ש</a></p>
+<p style="margin-top:20px"><b>עוד באתר:</b> <a href="/kids-activities-nahariya">פעילויות לילדים בנהריה</a> · <a href="/gimboree-nahariya">ג׳ימבורי</a> · <a href="/cafes-nahariya">בתי קפה עם מדשאה</a> · <a href="/baby-activities-nahariya">פעילויות לתינוקות לפי ימים</a> · <a href="/kids-shows-nahariya">הצגות ילדים</a> · <a href="/rainy-day-nahariya">יום גשום</a> · <a href="/weekend-nahariya">מה עושים בסופ״ש</a></p>
 <footer><a href="/">לעמוד הראשי</a> · <a href="/about">אודות</a> · <a href="/legal">כללי הקהילה, מדיניות פרטיות ותנאי שימוש</a></footer>
 </main>
 {bnav}
@@ -436,7 +436,8 @@ for m in re.finditer(r'data-date="(\d{4}-\d{2}-\d{2})"', idx):
         place = grab(r'מיקום: (.*?)(?: · מחיר|<br)')
         price = grab(r'מחיר: (.*?)(?:<br|$)').split(' · ')[0][:60]
         _dp = re.search(r'data-place="([^"]*)"', attrs)
-        acts.append(dict(dp=html.unescape(_dp.group(1)) if _dp else '', date=d, wd=(datetime.date.fromisoformat(d).weekday() + 1) % 7, amin=amin, name=name,
+        _mx = re.search(r'data-amax="(\d+)"', attrs)
+        acts.append(dict(amax=int(_mx.group(1)) if _mx else 72, dp=html.unescape(_dp.group(1)) if _dp else '', date=d, wd=(datetime.date.fromisoformat(d).weekday() + 1) % 7, amin=amin, name=name,
                          time=text(t.group(1)) if t else '', age=age, place=place, price=price))
 PAGE_URL = f'{SITE}/baby-activities-nahariya'
 today = datetime.date.today().isoformat()
@@ -446,21 +447,34 @@ for a in window:
     count[(a['wd'], a['name'])] = count.get((a['wd'], a['name']), 0) + 1
 weekly = {}
 for a in window:
-    if count[(a['wd'], a['name'])] >= 2 and a['amin'] <= 12:
+    if count[(a['wd'], a['name'])] >= 2 and a['amin'] <= 12 and not re.search(r'סדנה להורים|לאבות', a['name']):
         weekly.setdefault(a['wd'], {}).setdefault(a['name'], a)
 
 def tkey(a):
     m = re.match(r'(\d{1,2}):(\d{2})', a['time'])
     return int(m.group(1)) * 60 + int(m.group(2)) if m else 9999
 
-body = '<nav class="toc" aria-label="לפי יום">' + ''.join(f'<a href="#day-{w}">{DAYS[w]}</a>' for w in sorted(weekly)) + '</nav>'
+body = '<nav class="toc" aria-label="לפי אזור"><a href="#nahariya">נהריה</a><a href="#area">עכו, מעלות, הקריות והסביבה</a></nav>'
 aitems = []
-for w in sorted(weekly):
-    body += f'<h2 id="day-{w}">פעילויות לתינוקות ביום {DAYS[w]}</h2><div class="pcs">'
-    for a in sorted(weekly[w].values(), key=tkey):
-        body += act_card(a['name'], a['time'], a['age'], a['place'], a['price'], flag=f'כל יום {DAYS[w]}')
-        aitems.append({"@type": "Thing", "name": a['name'], "description": f"ימי {DAYS[w]} {a['time']}, {a['place']}. {a['age']}".strip()})
-    body += '</div>'
+def _flag(w, a):
+    # "every week" only when it really runs weekly from its first upcoming date; otherwise point to the dates
+    ds = sorted({datetime.date.fromisoformat(x['date']) for x in window if x['wd'] == w and x['name'] == a['name']})
+    steady = len(ds) >= 4 and all((y - x).days == 7 for x, y in zip(ds, ds[1:])) and not re.search(r'מפגשים|מתוך', a['age'])
+    return f'כל יום {DAYS[w]}' if steady else 'בתאריכים: ' + ', '.join(f'{d.day}.{d.month}' for d in ds[:4]) + (' ועוד' if len(ds) > 4 else '')
+def _weekly_block(pred, where):
+    out = ''
+    for w in sorted(weekly):
+        day = [a for a in sorted(weekly[w].values(), key=tkey) if pred(a)]
+        if not day:
+            continue
+        out += f'<h3 class="hd">יום {DAYS[w]}</h3><div class="pcs">'
+        for a in day:
+            out += act_card(a['name'], a['time'], a['age'], a['place'], a['price'], flag=_flag(w, a))
+            aitems.append({"@type": "Thing", "name": a['name'], "description": f"ימי {DAYS[w]} {a['time']}, {a['place']}. {a['age']}".strip()})
+        out += '</div>'
+    return out
+body += '<h2 id="nahariya">פעילויות לתינוקות בנהריה לפי ימים</h2>' + _weekly_block(lambda a: 'נהריה' in a['dp'], 'נהריה')
+body += '<h2 id="area">פעילויות לתינוקות בעכו, במעלות, בקריות ובסביבה</h2>' + _weekly_block(lambda a: 'נהריה' not in a['dp'], '')
 free = sorted({re.split(r' – | \(', a['name'])[0] for w in weekly for a in weekly[w].values() if re.search(r'ללא עלות|חינם|כניסה חופשית', a['price'])})
 nurse = sorted({re.split(r' – | \(', a['name'])[0] for w in weekly for a in weekly[w].values() if 'הנקה' in a['name']})
 def _be(place):
@@ -489,13 +503,13 @@ afaq = [
     ("איך יודעים על פעילויות חדשות לתינוקות?", "הלוח באתר מתעדכן כמה פעמים בשבוע. אפשר גם להירשם לעדכון השבועי במייל, שיוצא בימי חמישי, או להצטרף לערוץ הווטסאפ של צריך כפר שלם."),
     ("מאיזה גיל אפשר להגיע?", "בעמוד הזה מופיעות פעילויות שמתאימות כבר לתינוקות בשנה הראשונה. ליד כל פעילות מצוין טווח הגילים."),
 ]
-aintro = ('<p>המפגשים הקבועים לאמהות ותינוקות בנהריה ובגליל המערבי, מסודרים לפי ימי השבוע: גן עם אמא, מוזיקה ותנועה, יוגה ועיסוי תינוקות, מפגשי הנקה ומפגשי שיח לאמהות בחופשת לידה.</p>'
+aintro = ('<p>כל הפעילויות הקבועות לתינוקות בנהריה, מסודרות לפי ימי השבוע, ואחריהן הפעילויות בעכו, במעלות, בקריות ובסביבה: גן עם אמא, מוזיקה ותנועה, יוגה ועיסוי תינוקות, מפגשי הנקה ומפגשי שיח לאמהות בחופשת לידה.</p>'
           '<p>חלק מהמפגשים הם סדרות עם מספר מפגשים מוגבל, והתאריכים המדויקים מופיעים בלוח.</p><p>הלוח המלא, כולל פעילויות חד־פעמיות וסינון לפי גיל, שעה ומחיר, נמצא <a href="/">בעמוד הראשי</a>. יש גם <a href="/gimboree-nahariya">ג׳ימבורי</a> ו<a href="/cafes-nahariya">בתי קפה עם מדשאה</a>.</p>')
 open(f'{ROOT}/baby-activities-nahariya.html', 'w', encoding='utf-8').write(page(
     'baby-activities-nahariya',
-    'פעילויות לתינוקות ואמהות בנהריה והגליל המערבי – לפי ימים | צריך כפר שלם',
-    'מפגשים קבועים לאמהות ותינוקות בנהריה ובגליל המערבי לפי ימי השבוע: גן עם אמא, יוגה ועיסוי תינוקות, מוזיקה ותנועה ומפגשי הנקה, עם שעות, מקומות ומחירים.',
-    'פעילויות לתינוקות ואמהות בנהריה והגליל המערבי', aintro, body, afaq, aitems))
+    'פעילויות לתינוקות בנהריה והגליל המערבי – לפי ימים | צריך כפר שלם',
+    'פעילויות לתינוקות בנהריה ובגליל המערבי לפי ימי השבוע, לאמהות ולאבות בחופשת לידה: גן עם אמא, יוגה ועיסוי תינוקות, מוזיקה ותנועה ומפגשי הנקה, עם שעות, מקומות ומחירים.',
+    'פעילויות לתינוקות בנהריה', aintro, body, afaq, aitems))
 print('baby-activities-nahariya.html', sum(len(v) for v in weekly.values()), 'weekly activities')
 
 
@@ -618,7 +632,8 @@ def upcoming(pred, start, end):
             city = next((c for c in CITIES2 if c in dp or c in place), dp.split(',')[-1].strip())
             if city == 'מוצקין':
                 city = 'קרית מוצקין'
-            out.append(dict(city=city, date=d, name=name, time=grab(r'<span dir="ltr">(.*?)</span>'), age=age, place=place or dp,
+            _mx = re.search(r'data-amax="(\d+)"', attrs)
+            out.append(dict(amax=int(_mx.group(1)) if _mx else 72, dp=dp, city=city, date=d, name=name, time=grab(r'<span dir="ltr">(.*?)</span>'), age=age, place=place or dp,
                             price=price, link=html.unescape(link.group(1)) if link else ''))
     out.sort(key=lambda x: (x['date'], _tm(x['time'])))
     return out
@@ -721,6 +736,62 @@ open(f'{ROOT}/rainy-day-nahariya.html', 'w', encoding='utf-8').write(page(
     'רעיונות ליום גשום עם תינוקות ופעוטות בנהריה והגליל המערבי: ג׳ימבורי ומשחקיות מקורות, הצגות ילדים ומפגשים לאמהות ותינוקות.',
     'מה עושים עם ילדים ביום גשום בנהריה', rintro, rbody, rfaq, [{"@type": "Thing", "name": g['name']} for g in gyms]))
 print('rainy-day-nahariya.html', len(gyms), 'places')
+
+# ---------- kids activities in Nahariya ----------
+PAGE_URL = f'{SITE}/kids-activities-nahariya'
+_wk_end = (datetime.date.today() + datetime.timedelta(days=7)).isoformat()
+_nk = [e for e in upcoming(lambda n, dp: 'נהריה' in dp, TODAY, (datetime.date.today() + datetime.timedelta(days=75)).isoformat()) if e['amax'] >= 18 and not re.match(r'(לאבות|להורים)', e['age']) and not any(x in e['name'] for x in SCHOOL_AGE)]
+_reg = {}
+for e in _nk:
+    k = (datetime.date.fromisoformat(e['date']).weekday(), e['name'])
+    _reg[k] = _reg.get(k, 0) + 1
+_short = lambda n: re.sub(r'\s*\([^)]*\)', '', re.split(r' – ', n)[0]).strip()
+_isreg = lambda e: _reg[(datetime.date.fromisoformat(e['date']).weekday(), e['name'])] >= 3
+_week = [e for e in _nk if e['date'] <= _wk_end]
+_soon = [e for e in _nk if e['date'] > _wk_end and not _isreg(e)]
+kwb, kwi = event_cards(_week, PAGE_URL)
+ksb, ksi = event_cards(_soon, PAGE_URL)
+kbody = ('<nav class="toc" aria-label="בעמוד"><a href="#week">השבוע</a><a href="#soon">בהמשך</a><a href="#regular">קבוע בכל שבוע</a><a href="#gym">ג׳ימבורי</a><a href="#weekend">סופ״ש</a></nav>'
+         '<h2 id="week">מה יש השבוע לילדים בנהריה</h2>' + (kwb or '<p>השבוע אין פעילות מתוכננת. כדאי להציץ בהמשך העמוד.</p>'))
+if ksb:
+    kbody += '<h2 id="soon">הצגות ואירועים לילדים בנהריה בהמשך</h2>' + ksb
+_rl = {}
+for e in _nk:
+    if _isreg(e):
+        w = (datetime.date.fromisoformat(e['date']).weekday() + 1) % 7
+        _rl.setdefault(w, {}).setdefault(e['name'], e)
+kbody += '<h2 id="regular">פעילויות קבועות לילדים בנהריה לפי ימים</h2><ul class="klist">'
+for w in sorted(_rl):
+    kbody += f'<li><b>יום {DAYS[w]}:</b> ' + ' · '.join(f'{esc(_short(e["name"]))} (<bdi dir="ltr">{esc(e["time"])}</bdi>)' for e in sorted(_rl[w].values(), key=lambda e: _tm(e['time']))) + '</li>'
+kbody += '</ul>'
+_ng = [g for g in gyms if g['city'] == 'נהריה']
+kbody += ('<h2 id="gym">ג׳ימבורי בנהריה</h2><ul class="klist">' + ''.join(f"<li><b>{esc(g['name'])}</b>, {esc(re.sub(r', נהריה$', '', g['addr']))}" + (f" · {esc(g['entry'])}" if g['entry'] else '') + '</li>' for g in _ng)
+          + '</ul><p>שעות הפתיחה של כל מקום נמצאות ב<a href="/gimboree-nahariya">עמוד הג׳ימבורי</a>.</p>')
+kbody += ('<h2 id="weekend">מה עושים עם ילדים בנהריה בשישי ובשבת</h2><p>הגן הבוטני־זואולוגי, הטיילת, קטיף, פינות חי ומקומות בחינם באזור: הכול ב<a href="/weekend-nahariya">עמוד הסופ״ש</a>. '
+          'יורד גשם? יש <a href="/rainy-day-nahariya">רעיונות ליום גשום</a>.</p><style>.klist{padding-inline-start:20px;line-height:1.75}.klist li{margin:6px 0}</style>')
+def _uniq(es):
+    seen, out = set(), []
+    for e in es:
+        if e['name'] not in seen:
+            seen.add(e['name']); out.append(e)
+    return out
+_kfree = sorted({e['name'] for e in _nk if price_sum(e['price']) == 'חינם'})
+_kshow = [e for e in _nk if is_show(e['name'], e['place'])]
+kfaq = [
+    ("אילו פעילויות לילדים יש השבוע בנהריה?", ' '.join(f"{_short(e['name'])} ({hdate(e['date'])}, {e['time']})." for e in _uniq(sorted(_week, key=_isreg))[:6]) or "כרגע אין פעילויות מתוכננות השבוע."),
+    ("אילו פעילויות לילדים יש בנהריה בחינם?", ("בלוח מופיעות עכשיו: " + ', '.join(_kfree[:6]) + ". " if _kfree else "") + "בכל הג׳ימבוריים של המתנ״סים בנהריה הכניסה חופשית."),
+    ("אילו הצגות ילדים יש בקרוב בנהריה?", ' '.join(f"{_short(e['name']) if 'תיאטרונצ' not in e['name'] else e['name']} ({hdate(e['date'])}, {e['time']})." for e in _uniq(_kshow)[:5]) or "כרגע אין הצגות ילדים מתוכננות בנהריה."),
+    ("לאילו גילאים מתאימות הפעילויות?", "העמוד מיועד לפעוטות ולילדים עד גיל 6, וליד כל פעילות מופיע הגיל המתאים. לתינוקות בשנה הראשונה יש עמוד נפרד, פעילויות לתינוקות בנהריה."),
+    ("מה עושים עם ילדים בנהריה אחר הצהריים?", "הג׳ימבוריים של המתנ״סים פתוחים אחר הצהריים בכניסה חופשית, ויש הצגות ילדים בהיכל התרבות. בלוח הפעילויות באתר אפשר לסנן ולראות רק פעילויות אחר הצהריים."),
+]
+kintro = ('<p>כל הפעילויות לילדים ולפעוטות עד גיל 6 בנהריה, במקום אחד: מה יש השבוע, הצגות ואירועים בהמשך, פעילויות קבועות, ג׳ימבורי ורעיונות לסופ״ש. ליד כל פעילות מופיעים השעה, הגיל, המקום והמחיר.</p>'
+          '<p>העמוד מתעדכן יחד עם <a href="/">לוח הפעילויות</a>. לתינוקות בשנה הראשונה: <a href="/baby-activities-nahariya">פעילויות לתינוקות בנהריה</a>.</p>')
+open(f'{ROOT}/kids-activities-nahariya.html', 'w', encoding='utf-8').write(page(
+    'kids-activities-nahariya',
+    'פעילויות לילדים בנהריה השבוע – הצגות, סדנאות וג׳ימבורי | צריך כפר שלם',
+    'פעילויות לילדים ולפעוטות עד גיל 6 בנהריה: מה יש השבוע, הצגות ילדים, סדנאות, פעילויות קבועות וג׳ימבורי, עם שעות, גילאים ומחירים.',
+    'פעילויות לילדים בנהריה', kintro, kbody, kfaq, kwi + ksi))
+print('kids-activities-nahariya.html', len(_week), 'this week,', len(_soon), 'later')
 
 # keep the "last updated" line on the main page current
 _idx = f'{ROOT}/index.html'
@@ -978,7 +1049,7 @@ def _in_season(today):
     return False
 _pages = [('', 'index.html'), ('about', 'about.html'), ('legal', 'legal.html'), ('gimboree-nahariya', 'gimboree-nahariya.html'),
           ('cafes-nahariya', 'cafes-nahariya.html'), ('baby-activities-nahariya', 'baby-activities-nahariya.html'),
-          ('kids-shows-nahariya', 'kids-shows-nahariya.html'), ('rainy-day-nahariya', 'rainy-day-nahariya.html'), ('weekend-nahariya', 'weekend-nahariya.html'),
+          ('kids-activities-nahariya', 'kids-activities-nahariya.html'), ('kids-shows-nahariya', 'kids-shows-nahariya.html'), ('rainy-day-nahariya', 'rainy-day-nahariya.html'), ('weekend-nahariya', 'weekend-nahariya.html'),
           ('hanukkah-nahariya', 'hanukkah-nahariya.html')]
 _stf = f'{ROOT}/tools/sitemap_state.json'
 try:
