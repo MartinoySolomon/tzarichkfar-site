@@ -87,6 +87,28 @@ for f in sorted(glob.glob(os.path.join(ROOT, '*.html'))):
         if not os.path.exists(os.path.join(ROOT, font.lstrip('/'))):
             errors.append(f'{os.path.basename(f)}: font file missing {font}')
 
+# ---- every day: cards inside .acts and in time order ----
+for m in re.finditer(r'<section class="day[^>]*data-date="([\d-]+)"[^>]*>(.*?)</section>', idx, re.S):
+    d, s = m.groups()
+    times, depth, box = [], 0, None
+    for t in re.finditer(r'<div\b[^>]*>|</div>|<article class="act.*?</article>', s, re.S):
+        g = t.group(0)
+        if g.startswith('<article'):
+            if box is None:
+                errors.append(f'{d}: card outside the .acts box')
+            k = re.search(r'<span dir="ltr">[^<]*?(\d{1,2}):(\d\d)', g)
+            times.append(int(k[1]) * 60 + int(k[2]) if k else 9999)
+        elif g == '</div>':
+            depth -= 1
+            if box is not None and depth < box:
+                box = None
+        else:
+            depth += 1
+            if 'class="acts"' in g:
+                box = depth
+    if times != sorted(times):
+        errors.append(f'{d}: cards not in time order')
+
 # ---- sitemap points at real pages ----
 sm = open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read()
 for loc in re.findall(r'<loc>https://tzarichkfar\.com/([^<]*)</loc>', sm):
