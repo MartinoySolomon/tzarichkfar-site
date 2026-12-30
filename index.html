@@ -1974,7 +1974,7 @@ function sheet(title,items){if(!sb){sb=document.createElement('div');sb.classNam
 function btn(el,cls,icon,label,fn){var r=tools(el);
   var b=document.createElement('button');b.type='button';b.className='fbbtn '+cls;b.innerHTML=icon+'<span>'+label+'</span>';b.addEventListener('click',fn);
   r.appendChild(b);}
-function navTo(q){var e=encodeURIComponent(q);sheet('ניווט ל'+q.split(',')[0],[{label:'Waze',href:'https://waze.com/ul?q='+e+'&navigate=yes'},{label:'Google Maps',href:'https://www.google.com/maps/search/?api=1&query='+e}]);}
+function navTo(q){var e=encodeURIComponent(/גרנות הגליל/.test(q)?'גרנות הגליל':q);sheet('ניווט ל'+q.split(',')[0],[{label:'Waze',href:'https://waze.com/ul?q='+e+'&navigate=yes'},{label:'Google Maps',href:'https://www.google.com/maps/search/?api=1&query='+e}]);}
 function p2(n){return (n<10?'0':'')+n;}
 function calFor(a){var name=((a.querySelector('.name')||{}).textContent||'').trim(),sec=a.closest('section.day'),iso=sec&&sec.getAttribute('data-date');if(!iso)return null;
   var t=lines(a),loc=grab(t,'מיקום'),tm=((a.querySelector('span[dir="ltr"]')||{}).textContent||'').trim(),m=/(\d{1,2}):(\d{2})(?:\s*[–-]\s*(\d{1,2}):(\d{2}))?/.exec(tm),ymd=iso.replace(/-/g,''),st,en,allday=!m;
