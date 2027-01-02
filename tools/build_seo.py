@@ -272,6 +272,8 @@ def parse(card):
     return dict(name=name, city=city, addr=addr, entry=entry, hrs=hrs)
 
 
+# Emergency notice: shown on every page while tools/emergency.html exists.
+EMG = open(f'{ROOT}/tools/emergency.html', encoding='utf-8').read().strip() if os.path.exists(f'{ROOT}/tools/emergency.html') else ''
 def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None):
     url = f'{SITE}/{slug}'
     ld = [
@@ -298,7 +300,7 @@ def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None
 {lds}
 {style}
 {theme}
-</head><body><main>
+</head><body><main>{EMG}
 <div class="top"><img src="/icon-192.png" alt=""><a class="home" href="/">צריך כפר שלם</a></div>
 <h1>{h1}</h1>
 {intro_html}
