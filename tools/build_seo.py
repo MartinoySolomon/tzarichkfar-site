@@ -274,6 +274,11 @@ def parse(card):
 
 # Emergency notice: shown on every page while tools/emergency.html exists.
 EMG = open(f'{ROOT}/tools/emergency.html', encoding='utf-8').read().strip() if os.path.exists(f'{ROOT}/tools/emergency.html') else ''
+# Keep the main page's copy in step with the file.
+_ix = open(f'{ROOT}/index.html', encoding='utf-8').read()
+_nx = re.sub(r'<!--emg-->.*?<!--/emg-->', lambda m: EMG, _ix, count=1, flags=re.S)
+if _nx != _ix:
+    open(f'{ROOT}/index.html', 'w', encoding='utf-8').write(_nx)
 def page(slug, title, desc, h1, intro_html, body_html, faq, items, extra_ld=None):
     url = f'{SITE}/{slug}'
     ld = [
